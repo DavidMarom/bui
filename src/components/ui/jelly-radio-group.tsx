@@ -342,7 +342,7 @@ function createJelly(root: HTMLElement) {
   let last = 0;
   let pending = 0;
 
-  /** The outlines, which the blob drags along when it passes over them. */
+  /** The outlines, which the blob drags along and shoves aside as it passes. */
   function findRings() {
     return Array.from(
       root.querySelectorAll<HTMLInputElement>("input[type=radio]"),
@@ -352,6 +352,8 @@ function createJelly(root: HTMLElement) {
         x: input.offsetLeft + input.offsetWidth / 2,
         y: input.offsetTop + input.offsetHeight / 2,
         shift: [spring(30, 0.25), spring(30, 0.25)],
+        /** How hard the blob shoves it aside: to one side below 0, to the other above. */
+        aside: 0,
       }),
     );
   }
@@ -432,8 +434,8 @@ function createJelly(root: HTMLElement) {
       const reach = ring.width * 0.8;
       const distance = Math.hypot(x.value - ring.x, y.value - ring.y);
       const grip = 7 * Math.max(0, 1 - distance / reach);
-      ring.shift[0].velocity += x.velocity * grip * dt;
-      ring.shift[1].velocity += y.velocity * grip * dt;
+      ring.shift[0].velocity += (x.velocity - y.velocity * ring.aside) * grip * dt;
+      ring.shift[1].velocity += (y.velocity + x.velocity * ring.aside) * grip * dt;
     }
   }
 
@@ -536,6 +538,10 @@ function createJelly(root: HTMLElement) {
     } else if (next) {
       const distance = Math.hypot(x.target - x.value, y.target - y.value);
       flight = Math.min(0.17 + distance / 2500, 0.3);
+      for (const ring of rings) {
+        const side = Math.random() < 0.5 ? -1 : 1;
+        ring.aside = side * (1.4 + 0.9 * Math.random());
+      }
     } else {
       flight = 0;
       x.velocity = y.velocity = 0;
