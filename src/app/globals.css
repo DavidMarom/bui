@@ -1,26 +1,94 @@
-@import "tailwindcss";
+/* Scan only src: the Impeccable skill files in .claude also contain class names. */
+@import "tailwindcss" source("..");
+
+/*
+ * `dark:` follows the system setting. A `data-scheme` attribute on an ancestor
+ * overrides it, which lets the preview stage show a component in either scheme.
+ */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-scheme="light"], [data-scheme="light"] *)) {
+      @slot;
+    }
+  }
+  &:where([data-scheme="dark"], [data-scheme="dark"] *) {
+    @slot;
+  }
+}
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+}
+
+[data-scheme="light"] {
+  color-scheme: light;
+}
+
+[data-scheme="dark"] {
+  color-scheme: dark;
+}
+
+/* Repeated on data-scheme because the build resolves light-dark() where a token is declared. */
+:root,
+[data-scheme] {
+  --background: light-dark(oklch(1 0 0), oklch(0.19 0.02 225));
+  --foreground: light-dark(oklch(0.24 0.03 225), oklch(0.95 0.01 210));
+  --muted: light-dark(oklch(0.48 0.03 225), oklch(0.75 0.02 215));
+  --line: light-dark(oklch(0.89 0.015 215), oklch(0.32 0.025 225));
+  --surface: light-dark(oklch(0.965 0.012 205), oklch(0.235 0.025 225));
+
+  --accent: light-dark(oklch(0.44 0.085 215), oklch(0.82 0.1 200));
+  --accent-hover: light-dark(oklch(0.37 0.075 218), oklch(0.89 0.08 200));
+  --accent-text: light-dark(oklch(0.44 0.085 215), oklch(0.82 0.1 200));
+  --on-accent: light-dark(oklch(1 0 0), oklch(0.22 0.04 220));
+
+  /* The navigation rail keeps its colour in both schemes. */
+  --rail: light-dark(oklch(0.33 0.065 220), oklch(0.26 0.05 220));
+  --rail-raised: light-dark(oklch(0.4 0.07 218), oklch(0.33 0.055 220));
+  --rail-foreground: oklch(0.97 0.012 205);
+  --rail-muted: oklch(0.83 0.035 208);
+  --rail-selected: oklch(0.87 0.085 198);
+  --rail-on-selected: oklch(0.25 0.05 220);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-rail: var(--rail);
+  --color-rail-raised: var(--rail-raised);
+  --color-rail-foreground: var(--rail-foreground);
+  --color-rail-muted: var(--rail-muted);
+  --color-rail-selected: var(--rail-selected);
+  --color-rail-on-selected: var(--rail-on-selected);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), sans-serif;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--rail-selected);
+    color: var(--rail-on-selected);
+  }
 }
