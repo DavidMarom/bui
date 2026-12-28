@@ -8,7 +8,7 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={join(
-        "flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-6 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50",
+        "flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-6 text-zinc-900",
         className,
       )}
       {...props}
@@ -32,7 +32,7 @@ export function CardTitle({ className, ...props }: ComponentProps<"h3">) {
 export function CardDescription({ className, ...props }: ComponentProps<"p">) {
   return (
     <p
-      className={join("text-sm text-zinc-600 dark:text-zinc-400", className)}
+      className={join("text-sm text-zinc-600", className)}
       {...props}
     />
   );

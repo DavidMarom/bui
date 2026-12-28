@@ -18,6 +18,7 @@ BUI is a Storybook-like catalog of UI components. Developers can look at a compo
 
 - Each component has a page with live examples, props and source code.
 - Developers can download or copy a component as one file, or add it with a shadcn CLI command.
+- The site and its components are light mode only.
 - The Card component is a placeholder. The real components come later.
 - Open: visual identity. The current look is a first proposal and has not been approved.
 
