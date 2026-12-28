@@ -48,7 +48,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
           onChange={(event) => setQuery(event.target.value)}
           aria-label="Find a component"
           placeholder="Find a component"
-          className="h-10 w-full rounded-full bg-rail-raised px-4 text-sm placeholder:text-rail-muted focus-visible:outline-rail-selected"
+          className="h-10 w-full rounded-full bg-background px-4 text-sm placeholder:text-rail-muted focus-visible:outline-rail-selected"
         />
         <nav aria-label="Components" className="mt-5 flex flex-col gap-6">
           {!query && <NavLink href="/" label="All components" onClick={close} />}
@@ -105,7 +105,7 @@ function NavLinkView({
       href={href}
       onClick={onClick}
       aria-current={current ? "page" : undefined}
-      className="flex h-10 items-center rounded-full px-4 text-sm transition-colors hover:bg-rail-raised focus-visible:outline-rail-selected aria-[current=page]:bg-rail-selected aria-[current=page]:font-medium aria-[current=page]:text-rail-on-selected"
+      className="flex h-10 items-center rounded-full px-4 text-sm transition-colors not-aria-[current=page]:hover:bg-rail-raised focus-visible:outline-rail-selected aria-[current=page]:bg-rail-selected aria-[current=page]:font-medium aria-[current=page]:text-rail-on-selected"
     >
       {label}
     </Link>
