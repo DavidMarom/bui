@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { Example } from "@/registry/types";
 
 const widths = { Full: "100%", Tablet: "768px", Phone: "375px" };
@@ -33,7 +33,10 @@ export function Stage({ examples }: { examples: Example[] }) {
           style={{ width: widths[width] }}
           className="mx-auto grid min-h-96 place-items-center bg-background p-6 text-foreground sm:p-10"
         >
-          {examples.find((example) => example.name === active)?.render}
+          {/* The key gives each example its own state. */}
+          <Fragment key={active}>
+            {examples.find((example) => example.name === active)?.render}
+          </Fragment>
         </div>
       </div>
     </div>
