@@ -6,7 +6,22 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { ComponentEntry } from "./types";
+import { jsxText, openTag } from "./controls";
+import type { ComponentEntry, Example } from "./types";
+
+/** Writes the example's code. The `children` control replaces the example's content. */
+function code(parts: string[], content: string): Example["code"] {
+  return (attributes, { children }) => {
+    const names = children === undefined ? ["Card", ...parts] : ["Card"];
+    const list =
+      names.length > 3 ? `{\n  ${names.join(",\n  ")},\n}` : `{ ${names.join(", ")} }`;
+    return `import ${list} from "@/components/ui/card";
+
+${openTag("Card", attributes)}
+${children === undefined ? content : `  ${jsxText(String(children))}`}
+</Card>`;
+  };
+}
 
 export const card: ComponentEntry = {
   slug: "card",
@@ -14,48 +29,83 @@ export const card: ComponentEntry = {
   description: "Groups related content and actions in one bordered container.",
   category: "Layout",
   file: "card.tsx",
-  usage: `import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-<Card>
-  <CardHeader>
-    <CardTitle>Team plan</CardTitle>
-  </CardHeader>
-  <CardContent>Everyone on the team shares one workspace.</CardContent>
-</Card>`,
   examples: [
     {
       name: "Default",
-      render: (
-        <Card className="w-full max-w-sm">
-          <CardHeader>
-            <CardTitle>Team plan</CardTitle>
-            <CardDescription>For groups that work together</CardDescription>
-          </CardHeader>
-          <CardContent>
-            Everyone on the team shares one workspace, one bill and the same
-            set of permissions.
-          </CardContent>
+      props: { className: "w-full max-w-sm" },
+      render: ({ children, ...props }) => (
+        <Card {...props}>
+          {(children as string) ?? (
+            <>
+              <CardHeader>
+                <CardTitle>Team plan</CardTitle>
+                <CardDescription>For groups that work together</CardDescription>
+              </CardHeader>
+              <CardContent>
+                Everyone on the team shares one workspace, one bill and the same
+                set of permissions.
+              </CardContent>
+            </>
+          )}
         </Card>
+      ),
+      code: code(
+        ["CardContent", "CardDescription", "CardHeader", "CardTitle"],
+        `  <CardHeader>
+    <CardTitle>Team plan</CardTitle>
+    <CardDescription>For groups that work together</CardDescription>
+  </CardHeader>
+  <CardContent>
+    Everyone on the team shares one workspace, one bill and the same set of
+    permissions.
+  </CardContent>`,
       ),
     },
     {
       name: "With footer",
-      render: (
-        <Card className="w-full max-w-sm">
-          <CardHeader>
-            <CardTitle>Weekly backup</CardTitle>
-            <CardDescription>Runs every Sunday at 02:00</CardDescription>
-          </CardHeader>
-          <CardContent>Backups are kept for 30 days.</CardContent>
-          <CardFooter>
-            <button
-              type="button"
-              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"
-            >
-              Edit schedule
-            </button>
-          </CardFooter>
+      props: { className: "w-full max-w-sm" },
+      render: ({ children, ...props }) => (
+        <Card {...props}>
+          {(children as string) ?? (
+            <>
+              <CardHeader>
+                <CardTitle>Weekly backup</CardTitle>
+                <CardDescription>Runs every Sunday at 02:00</CardDescription>
+              </CardHeader>
+              <CardContent>Backups are kept for 30 days.</CardContent>
+              <CardFooter>
+                <button
+                  type="button"
+                  className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"
+                >
+                  Edit schedule
+                </button>
+              </CardFooter>
+            </>
+          )}
         </Card>
+      ),
+      code: code(
+        [
+          "CardContent",
+          "CardDescription",
+          "CardFooter",
+          "CardHeader",
+          "CardTitle",
+        ],
+        `  <CardHeader>
+    <CardTitle>Weekly backup</CardTitle>
+    <CardDescription>Runs every Sunday at 02:00</CardDescription>
+  </CardHeader>
+  <CardContent>Backups are kept for 30 days.</CardContent>
+  <CardFooter>
+    <button
+      type="button"
+      className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"
+    >
+      Edit schedule
+    </button>
+  </CardFooter>`,
       ),
     },
   ],
@@ -63,7 +113,9 @@ export const card: ComponentEntry = {
     {
       name: "className",
       type: "string",
-      description: "Extra classes, added after the component's own.",
+      control: "classes",
+      description:
+        "Extra Tailwind classes. End a class with ! to replace one of the component's own, such as bg-amber-100!",
     },
     {
       name: "children",

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CodeBlock } from "@/components/catalog/code-block";
 import { DownloadIcon } from "@/components/catalog/icons";
-import { Stage } from "@/components/catalog/stage";
+import { Playground } from "@/components/catalog/playground";
 import { components, getComponent } from "@/registry";
 import { getInstallCommand } from "@/registry/shadcn";
 import { getSource } from "@/registry/source";
@@ -25,7 +25,7 @@ export default async function ComponentPage({
   if (!component) notFound();
 
   return (
-    <article className="mx-auto flex max-w-5xl flex-col gap-12">
+    <article className="mx-auto flex max-w-6xl flex-col gap-12">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">
@@ -43,12 +43,7 @@ export default async function ComponentPage({
         </a>
       </header>
 
-      <section aria-labelledby="examples">
-        <h2 id="examples" className="sr-only">
-          Examples
-        </h2>
-        <Stage examples={component.examples} />
-      </section>
+      <Playground slug={component.slug} />
 
       <section aria-labelledby="install" className="flex flex-col gap-4">
         <h2 id="install" className="text-xl font-semibold">
@@ -60,13 +55,6 @@ export default async function ComponentPage({
           CSS.
         </p>
         <CodeBlock label="Terminal" code={getInstallCommand(component)} />
-      </section>
-
-      <section aria-labelledby="usage" className="flex flex-col gap-4">
-        <h2 id="usage" className="text-xl font-semibold">
-          Usage
-        </h2>
-        <CodeBlock label="Example" code={component.usage} />
       </section>
 
       <section aria-labelledby="props" className="flex flex-col gap-4">
