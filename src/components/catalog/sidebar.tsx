@@ -61,6 +61,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
                     <NavLink
                       href={`/components/${item.slug}`}
                       label={item.name}
+                      nested
                       onClick={close}
                     />
                   </li>
@@ -79,7 +80,13 @@ export function Sidebar({ items }: { items: NavItem[] }) {
   );
 }
 
-type NavLinkProps = { href: string; label: string; onClick: () => void };
+type NavLinkProps = {
+  href: string;
+  label: string;
+  /** Indents the label, for a link under a category title. */
+  nested?: boolean;
+  onClick: () => void;
+};
 
 /** The pathname is unknown while prerendering some routes, so the link shows unselected until then. */
 function NavLink(props: NavLinkProps) {
@@ -97,6 +104,7 @@ function CurrentNavLink(props: NavLinkProps) {
 function NavLinkView({
   href,
   label,
+  nested,
   onClick,
   current,
 }: NavLinkProps & { current: boolean }) {
@@ -105,7 +113,7 @@ function NavLinkView({
       href={href}
       onClick={onClick}
       aria-current={current ? "page" : undefined}
-      className="flex h-9 items-center px-4 text-sm transition-colors not-aria-[current=page]:hover:bg-rail-raised focus-visible:outline-rail-selected aria-[current=page]:bg-rail-selected aria-[current=page]:font-medium aria-[current=page]:text-rail-on-selected"
+      className={`${nested ? "pl-8" : "pl-4"} flex h-9 items-center pr-4 text-sm transition-colors not-aria-[current=page]:hover:bg-rail-raised focus-visible:outline-rail-selected aria-[current=page]:bg-rail-selected aria-[current=page]:font-medium aria-[current=page]:text-rail-on-selected`}
     >
       {label}
     </Link>
