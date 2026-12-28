@@ -5,21 +5,21 @@
   color-scheme: light;
 
   --background: oklch(1 0 0);
-  --foreground: oklch(0.24 0.03 225);
-  --muted: oklch(0.48 0.03 225);
-  --line: oklch(0.89 0.015 215);
-  --surface: oklch(0.965 0.012 205);
+  --foreground: oklch(0.24 0 0);
+  --muted: oklch(0.48 0 0);
+  --line: oklch(0.89 0 0);
+  --surface: oklch(0.965 0 0);
 
-  --accent: oklch(0.44 0.085 215);
-  --accent-hover: oklch(0.37 0.075 218);
-  --accent-text: oklch(0.44 0.085 215);
+  --accent: oklch(0.37 0 0);
+  --accent-hover: oklch(0.29 0 0);
+  --accent-text: oklch(0.37 0 0);
   --on-accent: oklch(1 0 0);
 
-  --rail: oklch(0.95 0.025 203);
-  --rail-raised: oklch(0.905 0.04 202);
-  --rail-foreground: oklch(0.27 0.045 222);
-  --rail-muted: oklch(0.46 0.045 220);
-  --rail-selected: oklch(0.44 0.085 215);
+  --rail: oklch(0.95 0 0);
+  --rail-raised: oklch(0.905 0 0);
+  --rail-foreground: oklch(0.27 0 0);
+  --rail-muted: oklch(0.46 0 0);
+  --rail-selected: oklch(0.37 0 0);
   --rail-on-selected: oklch(1 0 0);
 }
 

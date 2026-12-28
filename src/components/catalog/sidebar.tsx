@@ -54,7 +54,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
           {!query && <NavLink href="/" label="All components" onClick={close} />}
           {[...groups].map(([category, group]) => (
             <div key={category}>
-              <h2 className="px-4 pb-2 text-sm text-rail-muted">{category}</h2>
+              <h2 className="px-4 pb-2 text-sm font-bold text-rail-muted">{category}</h2>
               <ul className="flex flex-col gap-1">
                 {group.map((item) => (
                   <li key={item.slug}>
@@ -105,7 +105,7 @@ function NavLinkView({
       href={href}
       onClick={onClick}
       aria-current={current ? "page" : undefined}
-      className="flex h-10 items-center rounded-full px-4 text-sm transition-colors not-aria-[current=page]:hover:bg-rail-raised focus-visible:outline-rail-selected aria-[current=page]:bg-rail-selected aria-[current=page]:font-medium aria-[current=page]:text-rail-on-selected"
+      className="flex h-9 items-center px-4 text-sm transition-colors not-aria-[current=page]:hover:bg-rail-raised focus-visible:outline-rail-selected aria-[current=page]:bg-rail-selected aria-[current=page]:font-medium aria-[current=page]:text-rail-on-selected"
     >
       {label}
     </Link>
