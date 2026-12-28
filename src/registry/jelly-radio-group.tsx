@@ -8,7 +8,7 @@ export const jellyRadioGroup: ComponentEntry = {
   slug: "jelly-radio-group",
   name: "Jelly radio group",
   description:
-    "Picks one option from a list. The filled circle slides to the new choice and wobbles like jelly.",
+    "Picks one option from a list. The filled circle shoots to the new choice, splashes and wobbles like jelly.",
   category: "Forms",
   file: "jelly-radio-group.tsx",
   usage: `import { JellyRadio, JellyRadioGroup } from "@/components/ui/jelly-radio-group";
@@ -64,6 +64,31 @@ export const jellyRadioGroup: ComponentEntry = {
       ),
     },
     {
+      name: "Slow motion",
+      render: (
+        <JellyRadioGroup
+          defaultValue="low"
+          speed={0.2}
+          color="oklch(0.6 0.19 40)"
+          aria-label="Heat"
+        >
+          <JellyRadio value="low">Low</JellyRadio>
+          <JellyRadio value="medium">Medium</JellyRadio>
+          <JellyRadio value="high">High</JellyRadio>
+        </JellyRadioGroup>
+      ),
+    },
+    {
+      name: "No shine",
+      render: (
+        <JellyRadioGroup defaultValue="email" shine={false} aria-label="Contact">
+          <JellyRadio value="email">Email</JellyRadio>
+          <JellyRadio value="phone">Phone call</JellyRadio>
+          <JellyRadio value="text">Text message</JellyRadio>
+        </JellyRadioGroup>
+      ),
+    },
+    {
       name: "Disabled option",
       render: (
         <JellyRadioGroup defaultValue="standard" aria-label="Delivery">
@@ -112,6 +137,17 @@ export const jellyRadioGroup: ComponentEntry = {
       name: "color",
       type: "string",
       description: "Any CSS color for the jelly. Teal by default.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      description:
+        "How fast the animation plays. 1 by default; 2 is twice as fast and 0.5 is half as fast.",
+    },
+    {
+      name: "shine",
+      type: "boolean",
+      description: "Shows the bright spots on the jelly. On by default.",
     },
     {
       name: "disabled",
