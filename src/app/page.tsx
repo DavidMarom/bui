@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CodeBlock } from "@/components/catalog/code-block";
 import { components } from "@/registry";
+import { getAgentPrompt } from "@/registry/agent-prompt";
 import logo from "./bubble-ui-logo.png";
 
 export default function Home() {
@@ -15,6 +17,16 @@ export default function Home() {
           className="mx-auto h-auto w-full max-w-md"
         />
       </h1>
+      <section aria-labelledby="agent-prompt" className="mt-12">
+        <h2 id="agent-prompt" className="text-2xl font-semibold">
+          Use BUI with your coding agent
+        </h2>
+        <p className="mt-2 mb-5 max-w-prose text-muted">
+          Copy this prompt and give it to your agent. It explains how to add BUI
+          components to your project.
+        </p>
+        <CodeBlock label="Agent prompt" code={getAgentPrompt()} prose />
+      </section>
       <h2 className="mt-12 text-2xl font-semibold">Components</h2>
       <p className="mt-2 max-w-prose text-muted">
         Preview a component, read its code, and download the file into your
