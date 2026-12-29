@@ -10,18 +10,41 @@ web
 
 Developers who browse a catalog of UI components and take the ones they need into their own projects.
 
+- Open: whether BUI is mainly for any developer, for David's own projects, or for a team or clients.
+
 ## Product Purpose
 
-BUI is a Storybook-like catalog of UI components. Developers can look at a component, see its code, and download it into their project.
+BUI is a Storybook-like catalog of UI components. Developers can try a component, see its code, and take it into their project.
+
+## Positioning
+
+- Open: the main reason to choose BUI over other component libraries.
+
+## Operating Context
+
+- Developers judge a component on its page, by changing its properties and watching it respond, before they take its code.
+- The code then lives in the developer's own React and Tailwind project, next to components that BUI did not make. Component files have distinctive names so that an install does not overwrite those.
 
 ## Capabilities and Constraints
 
-- Each component has a page with live examples, props and source code.
-- Developers can download or copy a component as one file, or add it with a shadcn CLI command.
+- Each component has a page with live examples, a Properties panel, a props list and source code.
+- The Properties panel must let the visitor set every property a component has, with a control that fits its type.
+- Developers can download or copy a component as one self-contained `.tsx` file, or add it with a shadcn CLI command. BUI is not an npm package.
 - The site and its components are light mode only.
-- The Card component is a placeholder. The real components come later.
-- Open: visual identity. The current look is a first proposal and has not been approved.
+- The jelly radio group is the first real component. The Card is a placeholder.
+
+## Brand Commitments
+
+- Name: BUI.
+- The catalog itself is grey. The colors inside component demos are separate.
+- Open: the rest of the visual identity, including a logo.
 
 ## Evidence on Hand
 
-No logo, testimonials, usage numbers or customers exist yet. Do not invent any.
+- Live site: https://bui-neon.vercel.app
+- Working component demos: `src/registry/`.
+- No logo, testimonials, usage numbers or customers exist yet. Do not invent any.
+
+## Accessibility & Inclusion
+
+- Open: the standard that components must meet. The jelly radio group already uses native radio inputs and has a reduced-motion version.
