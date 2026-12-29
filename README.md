@@ -16,7 +16,7 @@ Before you open a pull request, run `pnpm lint && pnpm typecheck && pnpm build`.
 ## Add a component
 
 1. Create the component in `src/components/ui/`. This is the file that developers download, so it must not import other files from this repo.
-2. Describe it in `src/registry/`, with its examples and props. Use `src/registry/card.tsx` as a model.
+2. Describe it in `src/registry/`, with its examples and props. Use `src/registry/sketch-card.tsx` as a model.
 3. Add it to the `components` array in `src/registry/index.ts`.
 
 Each example is a function that spreads the props it is given on the component. That is what lets the controls on the page change them. A prop gets its control from its `type`: a toggle for `boolean`, a field for `string`, `number` and `ReactNode`, a list for a union such as `"md" | "lg"`, buttons for a `string[]` whose choices are in the example's `options`, and a log for a function. Set `control` on the prop to choose another one, such as `"color"`, and set `default` to the component's default value.
@@ -28,7 +28,7 @@ The sidebar, the component's page, the download link and the install command com
 The site is also a [shadcn registry](https://ui.shadcn.com/docs/registry). Each component is served at `/r/<slug>.json`, and `/r/registry.json` lists them all:
 
 ```bash
-npx shadcn@latest add https://<your-domain>/r/card.json
+npx shadcn@latest add https://<your-domain>/r/sketch-card.json
 ```
 
 On Vercel, the command on each page uses the production domain. On another host, set `NEXT_PUBLIC_SITE_URL` when you build.

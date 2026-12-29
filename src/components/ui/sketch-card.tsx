@@ -18,24 +18,24 @@ function join(...classes: (string | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
-export type CardProps = Omit<ComponentProps<"div">, "color"> & {
+export type SketchCardProps = Omit<ComponentProps<"div">, "color"> & {
   /** Any CSS color for the hand-drawn border. */
   color?: string;
-  /** How far the sentences lean toward the cursor, in pixels. 0 keeps them still. */
-  pull?: number;
+  /** How far a passing cursor pushes the sentences, in pixels. 0 keeps them still. */
+  push?: number;
 };
 
-export function Card({
+export function SketchCard({
   color = "oklch(0.552 0.016 285.938)",
-  pull = 12,
+  push = 16,
   className,
   style,
   children,
   ...props
-}: CardProps) {
+}: SketchCardProps) {
   const id = useId();
   const svg = useRef<SVGSVGElement>(null);
-  const lean = useRef<Lean>(null);
+  const shove = useRef<Shove>(null);
 
   useLayoutEffect(() => {
     const drawing = svg.current!;
@@ -53,24 +53,24 @@ export function Card({
   }, [id, className]);
 
   useEffect(() => {
-    const instance = createLean(svg.current!.parentElement!);
-    lean.current = instance;
+    const instance = createShove(svg.current!.parentElement!);
+    shove.current = instance;
     return () => instance.destroy();
   }, []);
 
-  useEffect(() => lean.current?.setPull(pull), [pull]);
+  useEffect(() => shove.current?.setPush(push), [push]);
 
   return (
     <div
-      data-card=""
+      data-sketch-card=""
       className={join(
-        "relative flex flex-col gap-4 rounded-xl border border-(--card-ink) bg-white p-6 text-zinc-900",
+        "relative flex flex-col gap-4 rounded-xl border border-(--sketch-ink) bg-white p-6 text-zinc-900",
         // The plain border shows until the script draws the pen line, and in
         // high contrast mode, where a transparent border gets the system color.
         "data-drawn:border-transparent",
         className,
       )}
-      style={{ "--card-ink": color, ...style } as CSSProperties}
+      style={{ "--sketch-ink": color, ...style } as CSSProperties}
       {...props}
     >
       {typeof children === "string" ? (
@@ -85,7 +85,7 @@ export function Card({
       >
         <path
           fill="none"
-          stroke="var(--card-ink)"
+          stroke="var(--sketch-ink)"
           strokeWidth="1.6"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -95,11 +95,11 @@ export function Card({
   );
 }
 
-export function CardHeader({ className, ...props }: ComponentProps<"div">) {
+export function SketchCardHeader({ className, ...props }: ComponentProps<"div">) {
   return <div className={join("flex flex-col gap-1", className)} {...props} />;
 }
 
-export function CardTitle({
+export function SketchCardTitle({
   className,
   children,
   ...props
@@ -114,7 +114,7 @@ export function CardTitle({
   );
 }
 
-export function CardDescription({
+export function SketchCardDescription({
   className,
   children,
   ...props
@@ -129,7 +129,7 @@ export function CardDescription({
   );
 }
 
-export function CardContent({
+export function SketchCardContent({
   className,
   children,
   ...props
@@ -141,7 +141,7 @@ export function CardContent({
   );
 }
 
-export function CardFooter({ className, ...props }: ComponentProps<"div">) {
+export function SketchCardFooter({ className, ...props }: ComponentProps<"div">) {
   return (
     <div className={join("flex items-center gap-3", className)} {...props} />
   );
@@ -263,25 +263,26 @@ function drawBorder(root: HTMLElement, svg: SVGSVGElement, seed: string) {
   root.dataset.drawn = "";
 }
 
-type Lean = ReturnType<typeof createLean>;
+type Shove = ReturnType<typeof createShove>;
 
 const STEP = 1 / 240;
-/** How far from the text the cursor still pulls it, in pixels. */
-const REACH = 110;
+/** How far from the text the cursor still pushes it, in pixels. */
+const REACH = 36;
 
-function limit(value: number) {
-  return Math.min(Math.max(value, -1), 1);
-}
+type Point = { x: number; y: number };
 
 /**
- * Leans the sentences toward the cursor on soft springs, the nearest one most.
- * They swing back when the cursor leaves the card.
+ * Pushes the sentences along the way the cursor moves, as if it brushes past
+ * them. They swing back on soft springs when it stops or leaves.
  */
-function createLean(root: HTMLElement) {
+function createShove(root: HTMLElement) {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const springs = new WeakMap<Element, ReturnType<typeof createSpring>>();
-  let cursor: { x: number; y: number } | null = null;
-  let pull = 0;
+  let cursor: (Point & { time: number }) | null = null;
+  /** Where the cursor went since the last frame, and its speed in pixels per second. */
+  let path: Point[] = [];
+  let speed: Point = { x: 0, y: 0 };
+  let push = 0;
   let frame = 0;
   let last = 0;
   let pending = 0;
@@ -294,14 +295,14 @@ function createLean(root: HTMLElement) {
   function findBlocks() {
     const found = new Map<Element, ReturnType<typeof measure>[]>();
     for (const node of root.querySelectorAll<HTMLElement>("[data-sentence]")) {
-      if (node.closest("[data-card]") !== root) continue;
+      if (node.closest("[data-sketch-card]") !== root) continue;
       const block = node.parentElement!;
       found.set(block, [...(found.get(block) ?? []), measure(node)]);
     }
     return [...found.values()];
   }
 
-  /** Where the lines of a sentence are when it does not lean. */
+  /** Where the lines of a sentence are when nothing pushes it. */
   function measure(node: HTMLElement) {
     const spring = springs.get(node) ?? createSpring();
     springs.set(node, spring);
@@ -314,50 +315,43 @@ function createLean(root: HTMLElement) {
     return { node, spring, lines };
   }
 
-  function aim(sentences: ReturnType<typeof measure>[]) {
-    const lines = sentences.flatMap(({ lines }) => lines);
-    if (!cursor || !lines.length || reducedMotion.matches) {
-      for (const { spring } of sentences) spring.toX = spring.toY = 0;
-      return;
-    }
-    const { x, y } = cursor;
-    const nearness = (rects: typeof lines) =>
-      Math.max(
-        0,
-        ...rects.map(
-          ({ left, right, top, bottom }) =>
-            1 -
-            Math.hypot(
-              Math.max(left - x, 0, x - right),
-              Math.max(top - y, 0, y - bottom),
-            ) /
-              REACH,
+  /** 1 when the cursor passed over these lines, down to 0 at the end of its reach. */
+  function nearness(lines: ReturnType<typeof measure>["lines"]) {
+    const distances = lines.flatMap(({ left, right, top, bottom }) =>
+      path.map(({ x, y }) =>
+        Math.hypot(
+          Math.max(left - x, 0, x - right),
+          Math.max(top - y, 0, y - bottom),
         ),
-      );
-    const left = Math.min(...lines.map((line) => line.left));
-    const right = Math.max(...lines.map((line) => line.right));
-    const top = Math.min(...lines.map((line) => line.top));
-    const bottom = Math.max(...lines.map((line) => line.bottom));
-    // One direction for the block, so that its sentences do not collide.
-    const towardX = limit((2 * x - left - right) / (right - left));
-    const towardY = limit((2 * y - top - bottom) / (bottom - top + 16));
-    const near = nearness(lines);
+      ),
+    );
+    return Math.max(0, 1 - Math.min(...distances) / REACH);
+  }
+
+  function shove(sentences: ReturnType<typeof measure>[]) {
+    const near = nearness(sentences.flatMap(({ lines }) => lines));
+    if (!near) return;
+    // A faster cursor pushes harder, up to the limit.
+    const force = push / (Math.hypot(speed.x, speed.y) + 250);
     for (const { spring, lines } of sentences) {
-      // Farther sentences lean less, by no more than the space between two.
-      const less = Math.min(0.3 * pull, 3.6) * (1 - nearness(lines));
-      const amount = near * (pull - less);
-      spring.toX = amount * towardX;
-      // Less up and down, so that the lines stay easy to read.
-      spring.toY = amount * towardY * 0.4;
+      // The whole block moves, so that its sentences do not collide. The others
+      // move less, by no more than the space between two sentences.
+      const less = Math.min(0.3, 3.6 / push) * (1 - nearness(lines));
+      const amount = force * (1 - less);
+      spring.toX += (amount * speed.x - spring.toX) * near;
+      // Less up and down, so that the lines stay apart.
+      spring.toY += (amount * speed.y * 0.6 - spring.toY) * near;
     }
   }
 
   function tick(now: number) {
     frame = 0;
     const blocks = findBlocks();
-    blocks.forEach(aim);
-    pending += last ? Math.min((now - last) / 1000, 1 / 20) : STEP;
+    if (path.length && push) blocks.forEach(shove);
+    path = [];
+    const elapsed = last ? Math.min((now - last) / 1000, 1 / 20) : STEP;
     last = now;
+    pending += elapsed;
     const steps = Math.floor(pending / STEP);
     pending -= steps * STEP;
 
@@ -369,13 +363,16 @@ function createLean(root: HTMLElement) {
         spring.x += spring.vx * STEP;
         spring.y += spring.vy * STEP;
       }
+      // The push fades once the cursor stops or moves on.
+      const fade = Math.exp(-elapsed / 0.12);
+      spring.toX *= fade;
+      spring.toY *= fade;
       const resting =
-        Math.hypot(spring.toX - spring.x, spring.toY - spring.y) < 0.05 &&
+        Math.hypot(spring.toX, spring.toY) < 0.05 &&
+        Math.hypot(spring.x, spring.y) < 0.05 &&
         Math.hypot(spring.vx, spring.vy) < 1;
       if (resting || reducedMotion.matches) {
-        spring.x = spring.toX;
-        spring.y = spring.toY;
-        spring.vx = spring.vy = 0;
+        Object.assign(spring, createSpring());
       } else {
         moving = true;
       }
@@ -393,28 +390,43 @@ function createLean(root: HTMLElement) {
 
   function follow(event: PointerEvent) {
     // Hold still for touch, and while someone selects text.
-    if (event.pointerType === "touch" || event.buttons) return;
-    cursor = { x: event.clientX, y: event.clientY };
+    if (event.pointerType === "touch" || event.buttons) {
+      cursor = null;
+      return;
+    }
+    const from = cursor;
+    cursor = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+    if (!from || reducedMotion.matches) return;
+    const dx = cursor.x - from.x;
+    const dy = cursor.y - from.y;
+    const seconds = Math.max(cursor.time - from.time, 4) / 1000;
+    speed = { x: dx / seconds, y: dy / seconds };
+    // Points in between, so that a fast cursor does not jump over a line.
+    const count = Math.min(Math.ceil(Math.hypot(dx, dy) / 12), 20);
+    for (let index = 1; index <= count; index++) {
+      path.push({
+        x: from.x + (dx * index) / count,
+        y: from.y + (dy * index) / count,
+      });
+    }
     update();
   }
 
-  function release() {
+  function leave() {
     cursor = null;
-    update();
   }
 
   root.addEventListener("pointermove", follow);
-  root.addEventListener("pointerleave", release);
+  root.addEventListener("pointerleave", leave);
 
   return {
-    setPull(next: number) {
-      pull = next;
-      if (cursor) update();
+    setPush(next: number) {
+      push = next;
     },
     destroy() {
       cancelAnimationFrame(frame);
       root.removeEventListener("pointermove", follow);
-      root.removeEventListener("pointerleave", release);
+      root.removeEventListener("pointerleave", leave);
     },
   };
 }
