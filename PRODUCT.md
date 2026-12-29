@@ -18,7 +18,9 @@ BUI is a Storybook-like catalog of UI components. Developers can try a component
 
 ## Positioning
 
-- Open: the main reason to choose BUI over other component libraries.
+Playful, physical motion is the main reason to choose BUI over other component libraries. Components move with character, like the jelly radio group, and still work as normal controls.
+
+Live controls for every property and one self-contained file per component support that. They are not the main claim.
 
 ## Operating Context
 
@@ -44,6 +46,13 @@ BUI is a Storybook-like catalog of UI components. Developers can try a component
 - Live site: https://bui-neon.vercel.app
 - Working component demos: `src/registry/`.
 - No logo, testimonials, usage numbers or customers exist yet. Do not invent any.
+
+## Product Principles
+
+- Motion with character is the point of a new component, not a finish added at the end.
+- A playful component must still do its job as a normal, accessible control.
+- Developers can try everything before they take it.
+- The code a developer takes is theirs: one file that does not depend on BUI.
 
 ## Accessibility & Inclusion
 
