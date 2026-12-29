@@ -8,9 +8,7 @@ web
 
 ## Users
 
-Developers who browse a catalog of UI components and take the ones they need into their own projects.
-
-- Open: whether BUI is mainly for any developer, for David's own projects, or for a team or clients.
+Any web developer who works with React and Tailwind. They browse the catalog, try a component, and take the ones they want into their own project. Pages must make sense to someone who has never heard of BUI.
 
 ## Product Purpose
 
