@@ -31,7 +31,7 @@ Live controls for every property and one self-contained file per component suppo
 - The Properties panel must let the visitor set every property a component has, with a control that fits its type.
 - Developers can download or copy a component as one self-contained `.tsx` file, or add it with a shadcn CLI command. BUI is not an npm package.
 - The site and its components are light mode only.
-- The catalog has three components: the jelly radio group, the jelly checkbox group, and the Sketch card, with a hand-drawn border and sentences that the cursor pushes along as it passes.
+- The catalog has four components: the jelly radio group, the jelly checkbox group, the Sketch card, with a hand-drawn border and sentences that the cursor pushes along as it passes, and the Sketch text area, which does the same to any content and has an optional border.
 
 ## Brand Commitments
 
