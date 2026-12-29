@@ -1,3 +1,4 @@
+import { bubbleButton } from "./bubble-button";
 import { jellyCheckboxGroup } from "./jelly-checkbox-group";
 import { jellyRadioGroup } from "./jelly-radio-group";
 import { sketchCard } from "./sketch-card";
@@ -8,6 +9,7 @@ import type { ComponentEntry, NavItem } from "./types";
 export const components: ComponentEntry[] = [
   sketchCard,
   sketchTextArea,
+  bubbleButton,
   jellyRadioGroup,
   jellyCheckboxGroup,
 ];

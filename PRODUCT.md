@@ -31,7 +31,7 @@ Live controls for every property and one self-contained file per component suppo
 - The Properties panel must let the visitor set every property a component has, with a control that fits its type.
 - Developers can download or copy a component as one self-contained `.tsx` file, or add it with a shadcn CLI command. BUI is not an npm package.
 - The site and its components are light mode only.
-- The catalog has four components: the jelly radio group, the jelly checkbox group, the Sketch card, with a hand-drawn border and sentences that the cursor pushes along as it passes, and the Sketch text area, which does the same to any content and has an optional border.
+- The catalog has five components: the bubble button, which pops when clicked and blows itself up again, the jelly radio group, the jelly checkbox group, the Sketch card, with a hand-drawn border and sentences that the cursor pushes along as it passes, and the Sketch text area, which does the same to any content and has an optional border.
 
 ## Brand Commitments
 
@@ -58,3 +58,4 @@ Live controls for every property and one self-contained file per component suppo
 - Every component must meet WCAG 2.2 AA: keyboard use, screen reader labels, contrast, and a calm version for people who turn animations off.
 - The jelly radio group uses native radio inputs and has a reduced-motion version. It was checked against WCAG 2.2 AA on 2026-12-29 with axe and browser tests. It has not been tried with a real screen reader yet.
 - The jelly checkbox group uses native checkbox inputs and has a reduced-motion version. It was checked on 2026-12-29 with axe and browser tests, not with a real screen reader.
+- The bubble button is a native button and has a reduced-motion version. It was checked on 2026-12-29 with axe and browser tests, not with a real screen reader.
