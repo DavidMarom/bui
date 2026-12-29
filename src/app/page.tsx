@@ -4,7 +4,8 @@ import { components } from "@/registry";
 export default function Home() {
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="text-3xl font-semibold">Components</h1>
+      <h1 className="text-center text-5xl font-bold">Bubble UI</h1>
+      <h2 className="mt-12 text-2xl font-semibold">Components</h2>
       <p className="mt-2 max-w-prose text-muted">
         Preview a component, read its code, and download the file into your
         project.
