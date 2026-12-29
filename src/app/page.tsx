@@ -1,10 +1,20 @@
+import Image from "next/image";
 import Link from "next/link";
 import { components } from "@/registry";
+import logo from "./bubble-ui-logo.png";
 
 export default function Home() {
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="text-center text-5xl font-bold">Bubble UI</h1>
+      <h1>
+        <Image
+          src={logo}
+          alt="Bubble UI"
+          preload
+          sizes="(min-width: 32rem) 28rem, 90vw"
+          className="mx-auto h-auto w-full max-w-md"
+        />
+      </h1>
       <h2 className="mt-12 text-2xl font-semibold">Components</h2>
       <p className="mt-2 max-w-prose text-muted">
         Preview a component, read its code, and download the file into your
