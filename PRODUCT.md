@@ -38,13 +38,14 @@ Live controls for every property and one self-contained file per component suppo
 - Name: BUI.
 - The catalog itself is grey. The colors inside component demos are separate.
 - The catalog's typeface is Playpen Sans, whose pen-like strokes match the hand-drawn outlines of the components. Code and property names stay in Geist Mono.
-- Open: the rest of the visual identity, including a logo.
+- Open: the rest of the visual identity.
 
 ## Evidence on Hand
 
 - Live site: https://bui-neon.vercel.app
 - Working component demos: `src/registry/`.
-- No logo, testimonials, usage numbers or customers exist yet. Do not invent any.
+- The logo is `src/app/bubble-ui-logo.png`, supplied by David.
+- No testimonials, usage numbers or customers exist yet. Do not invent any.
 
 ## Product Principles
 
