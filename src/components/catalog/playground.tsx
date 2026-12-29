@@ -163,6 +163,11 @@ function TypedClasses({
     };
   }, [classes, component.slug]);
 
+  // Components that measure themselves need to look again when the CSS arrives.
+  useEffect(() => {
+    window.dispatchEvent(new Event("resize"));
+  }, [css]);
+
   return classes && css ? <style>{css}</style> : null;
 }
 

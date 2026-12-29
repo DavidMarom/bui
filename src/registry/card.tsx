@@ -26,7 +26,8 @@ ${children === undefined ? content : `  ${jsxText(String(children))}`}
 export const card: ComponentEntry = {
   slug: "card",
   name: "Card",
-  description: "Groups related content and actions in one bordered container.",
+  description: 
+    "Groups related content and actions inside a hand-drawn border. The sentences lean toward the cursor.",
   category: "Layout",
   file: "card.tsx",
   examples: [
@@ -111,6 +112,23 @@ export const card: ComponentEntry = {
   ],
   props: [
     {
+      name: "color",
+      type: "string",
+      control: "color",
+      default: "oklch(0.552 0.016 285.938)",
+      description: "Any CSS color for the hand-drawn border. Grey by default.",
+    },
+    {
+      name: "pull",
+      type: "number",
+      default: 12,
+      min: 0,
+      max: 24,
+      step: 1,
+      description:
+        "How far the sentences lean toward the cursor, in pixels. 12 by default; 0 keeps them still. They also stay still for people who turn animations off.",
+    },
+    {
       name: "className",
       type: "string",
       control: "classes",
@@ -121,7 +139,7 @@ export const card: ComponentEntry = {
       name: "children",
       type: "ReactNode",
       description:
-        "Any content. Use CardHeader, CardTitle, CardDescription, CardContent and CardFooter for the standard layout.",
+        "Any content. Use CardHeader, CardTitle, CardDescription, CardContent and CardFooter for the standard layout. The text in the footer does not lean.",
     },
     {
       name: "...props",
