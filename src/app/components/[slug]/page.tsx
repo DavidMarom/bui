@@ -27,10 +27,8 @@ export default async function ComponentPage({
   return (
     <article className="mx-auto flex max-w-6xl flex-col gap-12">
       <header className="flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">
-            {component.name}
-          </h1>
+        <div className="flex-1 basis-96">
+          <h1 className="text-3xl font-semibold">{component.name}</h1>
           <p className="mt-2 max-w-prose text-muted">{component.description}</p>
         </div>
         <a

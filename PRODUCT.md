@@ -37,6 +37,7 @@ Live controls for every property and one self-contained file per component suppo
 
 - Name: BUI.
 - The catalog itself is grey. The colors inside component demos are separate.
+- The catalog's typeface is Shantell Sans, whose pen-like strokes match the hand-drawn outlines of the components. Code and property names stay in Geist Mono.
 - Open: the rest of the visual identity, including a logo.
 
 ## Evidence on Hand

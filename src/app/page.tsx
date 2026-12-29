@@ -4,7 +4,7 @@ import { components } from "@/registry";
 export default function Home() {
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="text-3xl font-semibold tracking-tight">Components</h1>
+      <h1 className="text-3xl font-semibold">Components</h1>
       <p className="mt-2 max-w-prose text-muted">
         Preview a component, read its code, and download the file into your
         project.
@@ -14,7 +14,7 @@ export default function Home() {
           <li key={component.slug} className="border-b border-line">
             <Link
               href={`/components/${component.slug}`}
-              className="group grid gap-1 py-5 sm:grid-cols-[12rem_1fr_auto] sm:items-baseline sm:gap-6"
+              className="group grid gap-1 py-5 sm:grid-cols-[14rem_1fr_auto] sm:items-baseline sm:gap-6"
             >
               <span className="text-lg font-semibold group-hover:text-accent-text">
                 {component.name}

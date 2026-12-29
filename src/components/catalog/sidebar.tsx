@@ -22,7 +22,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
         <Link
           href="/"
           onClick={close}
-          className="text-xl font-bold tracking-tight focus-visible:outline-rail-selected"
+          className="text-xl font-bold focus-visible:outline-rail-selected"
         >
           BUI
         </Link>
