@@ -39,7 +39,7 @@
   --color-rail-muted: var(--rail-muted);
   --color-rail-selected: var(--rail-selected);
   --color-rail-on-selected: var(--rail-on-selected);
-  --font-sans: var(--font-shantell-sans);
+  --font-sans: var(--font-playpen-sans);
   --font-mono: var(--font-geist-mono);
 }
 

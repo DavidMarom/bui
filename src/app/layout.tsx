@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Shantell_Sans } from "next/font/google";
+import { Geist_Mono, Playpen_Sans } from "next/font/google";
 import { Sidebar } from "@/components/catalog/sidebar";
 import { navItems } from "@/registry";
 import "./globals.css";
 
-const shantellSans = Shantell_Sans({
-  variable: "--font-shantell-sans",
+const playpenSans = Playpen_Sans({
+  variable: "--font-playpen-sans",
   subsets: ["latin"],
 });
 
@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${shantellSans.variable} ${geistMono.variable} antialiased`}
+      className={`${playpenSans.variable} ${geistMono.variable} antialiased`}
     >
       <body className="min-h-dvh md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
         <a
