@@ -144,7 +144,9 @@ export function JellyCheckboxGroup({
           aria-hidden="true"
           width="1"
           height="1"
-          className="pointer-events-none absolute top-0 left-0 overflow-visible"
+          // Here and not on the template, because the copies don't follow React.
+          data-shine={shine || undefined}
+          className="group/drawing pointer-events-none absolute top-0 left-0 overflow-visible"
         >
           {/* The script fills this with one copy of the blob below for each box. */}
           <g />
@@ -160,7 +162,7 @@ export function JellyCheckboxGroup({
               strokeWidth="1.5"
               vectorEffect="non-scaling-stroke"
             />
-            <g fill="white" className={shine ? undefined : "hidden"}>
+            <g fill="white" className="group-not-data-shine/drawing:hidden">
               <ellipse
                 cx="-0.56"
                 cy="-0.62"
