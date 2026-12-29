@@ -47,4 +47,5 @@ BUI is a Storybook-like catalog of UI components. Developers can try a component
 
 ## Accessibility & Inclusion
 
-- Open: the standard that components must meet. The jelly radio group already uses native radio inputs and has a reduced-motion version.
+- Every component must meet WCAG 2.2 AA: keyboard use, screen reader labels, contrast, and a calm version for people who turn animations off.
+- The jelly radio group uses native radio inputs and has a reduced-motion version. It has not had a full WCAG 2.2 AA check yet.
