@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useId,
   useLayoutEffect,
   useRef,
   type ComponentProps,
@@ -20,7 +19,7 @@ export type BubbleButtonProps = Omit<ComponentProps<"button">, "color"> & {
   pop?: boolean;
   /** How fast the animation plays: 2 is twice as fast, 0.5 is half as fast. */
   speed?: number;
-  /** Shows the bright spots and the rainbow rim. */
+  /** Shows the bright spots. */
   shine?: boolean;
 };
 
@@ -36,7 +35,6 @@ export function BubbleButton({
   children,
   ...props
 }: BubbleButtonProps) {
-  const id = useId();
   const svg = useRef<SVGSVGElement>(null);
   const bubble = useRef<Bubble>(null);
 
@@ -64,12 +62,12 @@ export function BubbleButton({
         // The tint is lightened when needed, so that the text stays readable.
         "[--bubble-ink:var(--bubble)] supports-[color:oklch(from_red_l_c_h)]:[--bubble-ink:oklch(from_var(--bubble)_min(l,0.6)_min(c,0.2)_h/1)]",
         "[--bubble-tint:var(--bubble)] supports-[color:oklch(from_red_l_c_h)]:[--bubble-tint:oklch(from_var(--bubble)_max(l,0.55)_c_h/1)]",
-        "[--bubble-depth:34%] hover:[--bubble-depth:44%] active:[--bubble-depth:52%]",
+        "[--bubble-film:color-mix(in_oklab,var(--bubble-tint)_var(--bubble-depth),white)] [--bubble-depth:28%] hover:[--bubble-depth:36%] active:[--bubble-depth:46%]",
         "disabled:cursor-not-allowed disabled:text-zinc-500 disabled:[--bubble-depth:12%] disabled:[--bubble-ink:var(--color-zinc-300)] disabled:[--bubble-tint:var(--color-zinc-400)]",
         "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--bubble-ink)",
         // A plain pill shows until the script draws the bubble. In high contrast
         // mode the transparent border gets the system color.
-        "border-(--bubble-ink) bg-[color-mix(in_oklab,var(--bubble-tint)_24%,white)] data-drawn:border-transparent data-drawn:bg-transparent",
+        "border-(--bubble-ink) bg-(--bubble-film) data-drawn:border-transparent data-drawn:bg-transparent",
         "forced-colors:border-[ButtonText] forced-colors:bg-[ButtonFace] forced-colors:text-[ButtonText] forced-colors:disabled:border-[GrayText] forced-colors:disabled:text-[GrayText]",
         className,
       )}
@@ -81,25 +79,7 @@ export function BubbleButton({
         aria-hidden="true"
         className="pointer-events-none absolute -inset-px size-[calc(100%+2px)] overflow-visible forced-colors:hidden"
       >
-        <defs>
-          <radialGradient id={`${id}film`} r="0.6">
-            <stop
-              offset="0.35"
-              stopColor="color-mix(in oklab, var(--bubble-tint) 10%, white)"
-            />
-            <stop
-              offset="1"
-              stopColor="color-mix(in oklab, var(--bubble-tint) var(--bubble-depth), white)"
-            />
-          </radialGradient>
-          <linearGradient id={`${id}rim`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="oklch(from var(--bubble) 0.84 0.13 calc(h + 100))" />
-            <stop offset="0.35" stopColor="oklch(from var(--bubble) 0.84 0.13 calc(h + 40))" />
-            <stop offset="0.65" stopColor="oklch(from var(--bubble) 0.84 0.13 calc(h - 40))" />
-            <stop offset="1" stopColor="oklch(from var(--bubble) 0.84 0.13 calc(h - 110))" />
-          </linearGradient>
-        </defs>
-        <path fill={`url(#${id}film)`} />
+        <path fill="var(--bubble-film)" />
         <g
           fill="none"
           strokeLinecap="round"
@@ -109,7 +89,6 @@ export function BubbleButton({
             !shine && "hidden",
           )}
         >
-          <path stroke={`url(#${id}rim)`} strokeWidth="3" opacity="0.8" />
           <path stroke="white" strokeWidth="4" />
           <path stroke="white" strokeWidth="3" opacity="0.8" />
         </g>
@@ -121,7 +100,7 @@ export function BubbleButton({
           strokeLinejoin="round"
         />
         <g
-          fill="color-mix(in oklab, var(--bubble-tint) 30%, white)"
+          fill="var(--bubble-film)"
           stroke="var(--bubble-ink)"
           strokeWidth="1.4"
         >
@@ -214,8 +193,8 @@ function curve(points: Point[], closed: boolean) {
 function createBubble(svg: SVGSVGElement) {
   const button = svg.parentElement as HTMLButtonElement;
   const label = svg.nextElementSibling as HTMLElement;
-  const [, film, light, wall, splashes] = svg.children;
-  const [rim, glint, glow] = light.children;
+  const [film, light, wall, splashes] = svg.children;
+  const [glint, glow] = light.children;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   /** How far each point is pushed out of place, and how fast it moves. */
@@ -431,7 +410,6 @@ function createBubble(svg: SVGSVGElement) {
       film.setAttribute("d", line);
       wall.setAttribute("d", line);
       const thin = Math.min(width, height) * Math.max(0, grow.value);
-      rim.setAttribute("d", curve(getWall(Math.min(2.4, thin / 2)), true));
       const inside = getWall(Math.min(thin * 0.17, 10));
       glint.setAttribute("d", curve(findArc(inside, 3.45, 4.25), false));
       glow.setAttribute("d", curve(findArc(inside, 0.45, 0.95), false));

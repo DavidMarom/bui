@@ -105,8 +105,7 @@ export const bubbleButton: ComponentEntry = {
       name: "shine",
       type: "boolean",
       default: true,
-      description:
-        "Shows the bright spots and the rainbow rim. On by default.",
+      description: "Shows the bright spots on the bubble. On by default.",
     },
     {
       name: "disabled",
