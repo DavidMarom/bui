@@ -11,7 +11,9 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Before you open a pull request, run `pnpm lint && pnpm typecheck && pnpm build`.
+Work on the `dev` branch. Before you push, run `pnpm lint && pnpm typecheck && pnpm build`.
+
+Vercel deploys `main` to the live site. Pushes to `dev` do not start a Vercel build, because `vercel.json` turns that off.
 
 ## Add a component
 
