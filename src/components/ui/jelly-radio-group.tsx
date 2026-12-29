@@ -29,10 +29,16 @@ function join(...classes: (string | false | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
+/** Screen readers announce the group by its name, so it must have one. */
+type GroupName =
+  | { "aria-label": string; "aria-labelledby"?: string }
+  | { "aria-label"?: string; "aria-labelledby": string };
+
 export type JellyRadioGroupProps = Omit<
   ComponentProps<"div">,
-  "defaultValue" | "color"
-> & {
+  "defaultValue" | "color" | "aria-label" | "aria-labelledby"
+> &
+  GroupName & {
   /** The selected value. Set it to control the group; use "" for no selection. */
   value?: string;
   /** The value selected at first, when the group is not controlled. */
@@ -106,6 +112,10 @@ export function JellyRadioGroup({
         aria-disabled={disabled}
         className={join(
           "group/jelly relative flex text-zinc-900",
+          // The ink draws the lines. It is the jelly color, darkened when needed
+          // so that a pale jelly still has 3:1 contrast on white (WCAG 1.4.11).
+          "[--jelly-ink:var(--jelly)] supports-[color:oklch(from_red_l_c_h)]:[--jelly-ink:oklch(from_var(--jelly)_min(l,0.6)_min(c,0.2)_h/1)]",
+          "forced-colors:[--jelly:Highlight]! forced-colors:[--jelly-ink:Highlight]!",
           orientation === "vertical"
             ? "flex-col items-start gap-1"
             : "flex-row flex-wrap gap-x-7 gap-y-1",
@@ -130,7 +140,12 @@ export function JellyRadioGroup({
           className="pointer-events-none absolute top-0 left-0 overflow-visible group-has-[:checked:disabled]/jelly:opacity-40"
         >
           <g visibility="hidden">
-            <path fill="var(--jelly)" />
+            <path
+              fill="var(--jelly)"
+              stroke="var(--jelly-ink)"
+              strokeWidth="1.5"
+              vectorEffect="non-scaling-stroke"
+            />
             <g fill="white" className={shine ? undefined : "hidden"}>
               <ellipse
                 cx="-0.34"
@@ -200,7 +215,7 @@ export function JellyRadio({
           }}
           className={join(
             "peer/radio col-start-1 row-start-1 m-0 cursor-[inherit] appearance-none rounded-full",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--jelly)",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--jelly-ink)",
             group.size === "lg" ? "size-11" : "size-7",
           )}
         />
@@ -209,24 +224,25 @@ export function JellyRadio({
           viewBox="-14 -14 28 28"
           className={join(
             "pointer-events-none col-start-1 row-start-1 overflow-visible stroke-zinc-500 transition-[stroke] duration-100",
-            "peer-[:enabled:hover:not(:checked)]/radio:stroke-zinc-800 peer-disabled/radio:stroke-zinc-300 peer-checked/radio:stroke-(--jelly)",
+            "peer-[:enabled:hover:not(:checked)]/radio:stroke-zinc-800 peer-disabled/radio:stroke-zinc-300 peer-checked/radio:stroke-(--jelly-ink)",
+            "forced-colors:stroke-[CanvasText] forced-colors:peer-checked/radio:stroke-[Highlight] forced-colors:peer-disabled/radio:stroke-[GrayText]",
             // A plain dot until the script draws the jelly.
             "group-not-data-jelly/jelly:peer-checked/radio:[--dot:1]",
             group.size === "lg" ? "size-11 stroke-[1.3]" : "size-7 stroke-[1.6]",
           )}
         >
           <g>
-            <path d={sketchCircle(value)} fill="white" strokeLinecap="round" />
+            <path d={sketchCircle(value)} className="fill-white forced-colors:fill-[Canvas]" strokeLinecap="round" />
           </g>
           <circle
             r="10"
-            stroke="none"
             fill="var(--jelly)"
+            stroke="var(--jelly-ink)"
             opacity="var(--dot, 0)"
           />
         </svg>
       </span>
-      <span>{children}</span>
+      <span className="min-w-0 wrap-anywhere">{children}</span>
     </label>
   );
 }
@@ -360,7 +376,7 @@ function createJelly(root: HTMLElement) {
 
   function measure() {
     if (!selected) return;
-    radius = selected.offsetWidth * 0.36;
+    radius = selected.offsetWidth * 0.34;
     x.target = selected.offsetLeft + selected.offsetWidth / 2;
     y.target = selected.offsetTop + selected.offsetHeight / 2;
   }

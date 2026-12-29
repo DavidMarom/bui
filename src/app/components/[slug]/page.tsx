@@ -64,7 +64,7 @@ export default async function ComponentPage({
         <div
           className="overflow-x-auto"
           role="region"
-          aria-labelledby="props"
+          aria-label="Props table"
           tabIndex={0}
         >
           <table className="w-full min-w-xl text-left text-sm">

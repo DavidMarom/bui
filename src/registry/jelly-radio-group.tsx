@@ -169,7 +169,7 @@ export const jellyRadioGroup: ComponentEntry = {
       type: "string",
       control: "color",
       default: "oklch(0.6 0.118 185)",
-      description: "Any CSS color for the jelly. Teal by default.",
+      description: "Any CSS color for the jelly. Teal by default. Pale colors get darker outlines, so they stay easy to see.",
     },
     {
       name: "speed",
@@ -209,7 +209,7 @@ export const jellyRadioGroup: ComponentEntry = {
       name: "...props",
       type: 'ComponentProps<"div">',
       description:
-        "Every other div attribute is passed to the group. Give it an aria-label or aria-labelledby.",
+        "Every other div attribute is passed to the group. An aria-label or aria-labelledby is necessary, so that screen readers can name the group. Use aria-describedby to connect a hint or an error message.",
     },
   ],
 };
