@@ -51,7 +51,6 @@ export function Sidebar({ items }: { items: NavItem[] }) {
           className="h-10 w-full rounded-full bg-background px-4 text-sm placeholder:text-rail-muted focus-visible:outline-rail-selected"
         />
         <nav aria-label="Components" className="mt-5 flex flex-col gap-6">
-          {!query && <NavLink href="/" label="All components" onClick={close} />}
           {[...groups].map(([category, group]) => (
             <div key={category}>
               <h2 className="px-4 pb-2 text-sm font-bold text-rail-muted">{category}</h2>
@@ -61,7 +60,6 @@ export function Sidebar({ items }: { items: NavItem[] }) {
                     <NavLink
                       href={`/components/${item.slug}`}
                       label={item.name}
-                      nested
                       onClick={close}
                     />
                   </li>
@@ -80,13 +78,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
   );
 }
 
-type NavLinkProps = {
-  href: string;
-  label: string;
-  /** Indents the label, for a link under a category title. */
-  nested?: boolean;
-  onClick: () => void;
-};
+type NavLinkProps = { href: string; label: string; onClick: () => void };
 
 /** The pathname is unknown while prerendering some routes, so the link shows unselected until then. */
 function NavLink(props: NavLinkProps) {
@@ -104,7 +96,6 @@ function CurrentNavLink(props: NavLinkProps) {
 function NavLinkView({
   href,
   label,
-  nested,
   onClick,
   current,
 }: NavLinkProps & { current: boolean }) {
@@ -113,7 +104,7 @@ function NavLinkView({
       href={href}
       onClick={onClick}
       aria-current={current ? "page" : undefined}
-      className={`${nested ? "pl-8" : "pl-4"} flex h-9 items-center pr-4 text-sm transition-colors not-aria-[current=page]:hover:bg-rail-raised focus-visible:outline-rail-selected aria-[current=page]:bg-rail-selected aria-[current=page]:font-medium aria-[current=page]:text-rail-on-selected`}
+      className="flex h-9 items-center pr-4 pl-8 text-sm transition-colors not-aria-[current=page]:hover:bg-rail-raised focus-visible:outline-rail-selected aria-[current=page]:bg-rail-selected aria-[current=page]:font-medium aria-[current=page]:text-rail-on-selected"
     >
       {label}
     </Link>
