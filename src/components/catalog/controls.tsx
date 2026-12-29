@@ -94,6 +94,13 @@ function Row(props: RowProps) {
             )}
           </span>
         </>
+      ) : props.control === "many" ? (
+        <>
+          <span id={id} className={labelClass}>
+            {name}
+          </span>
+          <Many {...props} labelledBy={id} />
+        </>
       ) : (
         <>
           <label htmlFor={id} className={labelClass}>
@@ -102,6 +109,45 @@ function Row(props: RowProps) {
           <Input {...props} id={id} />
         </>
       )}
+    </div>
+  );
+}
+
+/** Buttons for a list of values. An empty list is not the same as a prop that is not set. */
+function Many({
+  labelledBy,
+  options,
+  value,
+  onChange,
+}: RowProps & { labelledBy: string }) {
+  const chosen = Array.isArray(value) ? value : undefined;
+  const choices = [
+    { label: "Not set", pressed: !chosen, next: chosen ? undefined : [] },
+    ...options.map((option) => ({
+      label: option,
+      pressed: Boolean(chosen?.includes(option)),
+      next: options.filter(
+        (item) => (item === option) !== Boolean(chosen?.includes(item)),
+      ),
+    })),
+  ];
+  return (
+    <div
+      role="group"
+      aria-labelledby={labelledBy}
+      className="flex flex-wrap gap-1 py-1.5"
+    >
+      {choices.map(({ label, pressed, next }) => (
+        <button
+          key={label}
+          type="button"
+          aria-pressed={pressed}
+          onClick={() => onChange(next)}
+          className="h-7 rounded-lg border border-muted/60 bg-background px-2 text-sm transition-colors hover:border-muted aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }

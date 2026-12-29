@@ -19,7 +19,7 @@ Before you open a pull request, run `pnpm lint && pnpm typecheck && pnpm build`.
 2. Describe it in `src/registry/`, with its examples and props. Use `src/registry/card.tsx` as a model.
 3. Add it to the `components` array in `src/registry/index.ts`.
 
-Each example is a function that spreads the props it is given on the component. That is what lets the controls on the page change them. A prop gets its control from its `type`: a toggle for `boolean`, a field for `string`, `number` and `ReactNode`, a list for a union such as `"md" | "lg"`, and a log for a function. Set `control` on the prop to choose another one, such as `"color"`, and set `default` to the component's default value.
+Each example is a function that spreads the props it is given on the component. That is what lets the controls on the page change them. A prop gets its control from its `type`: a toggle for `boolean`, a field for `string`, `number` and `ReactNode`, a list for a union such as `"md" | "lg"`, buttons for a `string[]` whose choices are in the example's `options`, and a log for a function. Set `control` on the prop to choose another one, such as `"color"`, and set `default` to the component's default value.
 
 The sidebar, the component's page, the download link and the install command come from that entry.
 

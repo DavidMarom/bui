@@ -14,7 +14,9 @@ export function getControl(
   example: Example,
 ): ControlType | undefined {
   if (prop.control) return prop.control;
-  if (example.options?.[prop.name]) return "select";
+  if (example.options?.[prop.name]) {
+    return prop.type === "string[]" ? "many" : "select";
+  }
   if (prop.type === "boolean") return "toggle";
   if (prop.type === "number") return "number";
   if (prop.type === "string" || prop.type === "ReactNode") return "text";

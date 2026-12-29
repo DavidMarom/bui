@@ -8,7 +8,12 @@ import {
   getControl,
   getInitialValues,
 } from "@/registry/controls";
-import type { ComponentEntry, Example, PropValues } from "@/registry/types";
+import type {
+  ComponentEntry,
+  Example,
+  PropValue,
+  PropValues,
+} from "@/registry/types";
 import { CodeBlock } from "./code-block";
 import { Controls } from "./controls";
 
@@ -34,7 +39,7 @@ export function Playground({ slug }: { slug: string }) {
   }
 
   const current = { ...values };
-  const handlers: Record<string, (value: unknown) => void> = {};
+  const handlers: Record<string, (value: PropValue) => void> = {};
   for (const prop of component.props) {
     const value = current[prop.name];
     if (typeof value === "number") current[prop.name] = clamp(prop, value);
@@ -46,7 +51,7 @@ export function Playground({ slug }: { slug: string }) {
       setValues((values) =>
         values[target] === undefined
           ? values
-          : { ...values, [target]: value as string },
+          : { ...values, [target]: value },
       );
     };
   }

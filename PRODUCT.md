@@ -56,3 +56,4 @@ Live controls for every property and one self-contained file per component suppo
 
 - Every component must meet WCAG 2.2 AA: keyboard use, screen reader labels, contrast, and a calm version for people who turn animations off.
 - The jelly radio group uses native radio inputs and has a reduced-motion version. It was checked against WCAG 2.2 AA on 2026-12-29 with axe and browser tests. It has not been tried with a real screen reader yet.
+- The jelly checkbox group uses native checkbox inputs and has a reduced-motion version. It was checked on 2026-12-29 with axe and browser tests, not with a real screen reader.

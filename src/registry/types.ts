@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type PropValue = string | number | boolean;
+export type PropValue = string | number | boolean | string[];
 
 /** Prop values set by an example or in the controls. A missing prop uses its default. */
 export type PropValues = Record<string, PropValue | undefined>;
@@ -9,7 +9,7 @@ export type Example = {
   name: string;
   /** The values the controls start with. */
   props?: PropValues;
-  /** Choices for string props that only accept values from this example. */
+  /** Choices for string and string[] props that only accept values from this example. */
   options?: Record<string, string[]>;
   /** Spread the props on the component, so that the controls can change them. */
   render: (props: Record<string, unknown>) => ReactNode;
@@ -22,6 +22,7 @@ export type ControlType =
   | "text"
   | "number"
   | "select"
+  | "many"
   | "color"
   | "classes"
   | "event";
