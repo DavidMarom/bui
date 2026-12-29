@@ -1,9 +1,9 @@
-import { card } from "./card";
 import { jellyRadioGroup } from "./jelly-radio-group";
+import { sketchCard } from "./sketch-card";
 import type { ComponentEntry, NavItem } from "./types";
 
 /** Every component in the catalog. Add new entries here. */
-export const components: ComponentEntry[] = [card, jellyRadioGroup];
+export const components: ComponentEntry[] = [sketchCard, jellyRadioGroup];
 
 export const navItems: NavItem[] = components.map(
   ({ slug, name, category }) => ({ slug, name, category }),
