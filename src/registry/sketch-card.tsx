@@ -27,7 +27,7 @@ export const sketchCard: ComponentEntry = {
   slug: "sketch-card",
   name: "Sketch card",
   description: 
-    "Groups related content and actions inside a hand-drawn border. The cursor pushes the sentences along as it passes.",
+    "Groups related content and actions inside a hand-drawn border. The cursor pushes the sentences along and makes the border wobble as it passes.",
   category: "Layout",
   file: "sketch-card.tsx",
   examples: [
@@ -127,6 +127,16 @@ export const sketchCard: ComponentEntry = {
       step: 1,
       description:
         "How far a passing cursor pushes the sentences, in pixels. A faster cursor pushes harder, up to this limit. 16 by default; 0 keeps them still. They also stay still for people who turn animations off.",
+    },
+    {
+      name: "wobble",
+      type: "number",
+      default: 18,
+      min: 0,
+      max: 24,
+      step: 1,
+      description:
+        "How far a passing cursor bends the border, in pixels, before it wobbles back. A faster cursor bends it further, up to this limit. 18 by default; 0 keeps it still. It also stays still for people who turn animations off.",
     },
     {
       name: "className",

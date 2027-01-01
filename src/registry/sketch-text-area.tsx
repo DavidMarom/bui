@@ -16,7 +16,7 @@ export const sketchTextArea: ComponentEntry = {
   slug: "sketch-text-area",
   name: "Sketch text area",
   description:
-    "An area for text and any other content, where the cursor pushes everything inside along as it passes. It displays content; it is not a field to type in.",
+    "An area for text and any other content, where the cursor pushes everything inside along and makes the border wobble as it passes. It displays content; it is not a field to type in.",
   category: "Layout",
   file: "sketch-text-area.tsx",
   examples: [
@@ -111,6 +111,16 @@ export const sketchTextArea: ComponentEntry = {
       step: 1,
       description:
         "How far a passing cursor pushes the content, in pixels. A faster cursor pushes harder, up to this limit. 16 by default; 0 keeps it still. It also stays still for people who turn animations off.",
+    },
+    {
+      name: "wobble",
+      type: "number",
+      default: 18,
+      min: 0,
+      max: 24,
+      step: 1,
+      description:
+        "How far a passing cursor bends the border, in pixels, before it wobbles back. A faster cursor bends it further, up to this limit. 18 by default; 0 keeps it still. It also stays still for people who turn animations off. It has no effect when the border is off.",
     },
     {
       name: "className",

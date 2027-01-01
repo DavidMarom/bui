@@ -26,12 +26,15 @@ export type SketchTextAreaProps = Omit<ComponentProps<"div">, "color"> & {
   color?: string;
   /** How far a passing cursor pushes the content, in pixels. 0 keeps it still. */
   push?: number;
+  /** How far a passing cursor bends the border, in pixels. 0 keeps it still. */
+  wobble?: number;
 };
 
 export function SketchTextArea({
   border = true,
   color = "oklch(0.552 0.016 285.938)",
   push = 16,
+  wobble = 18,
   className,
   style,
   children,
@@ -41,26 +44,22 @@ export function SketchTextArea({
   const id = useId();
   const area = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const pen = useRef<Border>(null);
   const shove = useRef<Shove>(null);
 
   useImperativeHandle(ref, () => area.current!);
 
   useLayoutEffect(() => {
-    const root = area.current!;
-    const drawing = svg.current;
-    if (!border || !drawing) return;
-    const draw = () => drawBorder(root, drawing, id);
-    draw();
-    const resize = new ResizeObserver(draw);
-    resize.observe(root, { box: "border-box" });
-    // A new class or screen width can change the corners but not the size.
-    window.addEventListener("resize", draw);
-    return () => {
-      resize.disconnect();
-      window.removeEventListener("resize", draw);
-      delete root.dataset.drawn;
-    };
+    if (!border) return;
+    const instance = createBorder(area.current!, svg.current!, id);
+    pen.current = instance;
+    return () => instance.destroy();
   }, [id, border, className]);
+
+  useLayoutEffect(
+    () => pen.current?.setWobble(wobble),
+    [wobble, id, border, className],
+  );
 
   useEffect(() => {
     const instance = createShove(area.current!);
@@ -183,68 +182,204 @@ function toMovingItem(child: ReactNode) {
   } as Parent);
 }
 
+type Border = ReturnType<typeof createBorder>;
+
+/** How far from the border the cursor still bends it, in pixels. */
+const BORDER_REACH = 44;
+
 /**
  * Draws the border as one stroke of a pen: a little uneven, with ends that
- * overlap but do not meet. The seed gives each area its own drawing.
+ * overlap but do not meet. The seed gives each area its own drawing. The line
+ * is a loop of jelly: a cursor that passes it bends it along, and the bend
+ * runs around the corners in waves until it settles.
  */
-function drawBorder(root: HTMLElement, svg: SVGSVGElement, seed: string) {
-  const { offsetWidth: width, offsetHeight: height } = root;
-  if (!width || !height) return;
+function createBorder(root: HTMLElement, svg: SVGSVGElement, seed: string) {
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let hash = 7;
   for (const letter of seed) hash = (hash * 31 + letter.charCodeAt(0)) % 9973;
-
-  const radius = Math.min(
-    parseFloat(getComputedStyle(root).borderTopLeftRadius) || 0,
-    width / 2,
-    height / 2,
-  );
-  // The centers of the corners, clockwise from the top right.
-  const corners = [
-    [width - radius, radius],
-    [width - radius, height - radius],
-    [radius, height - radius],
-    [radius, radius],
-  ];
-  // Points along the edge, each with the direction that faces out.
-  const edge: { x: number; y: number; angle: number }[] = [];
-  corners.forEach(([x, y], index) => {
-    const angle = ((index - 1) * Math.PI) / 2;
-    const [fromX, fromY] = corners[(index + 3) % 4];
-    const side = Math.max(1, Math.round(Math.hypot(x - fromX, y - fromY) / 5));
-    for (let step = 0; step < side; step++) {
-      edge.push({
-        x: fromX + ((x - fromX) * step) / side + radius * Math.cos(angle),
-        y: fromY + ((y - fromY) * step) / side + radius * Math.sin(angle),
-        angle,
-      });
-    }
-    const bend = Math.max(1, Math.round((radius * Math.PI) / 2 / 3));
-    for (let step = 0; step < bend; step++) {
-      const turned = angle + ((step / bend) * Math.PI) / 2;
-      edge.push({
-        x: x + radius * Math.cos(turned),
-        y: y + radius * Math.sin(turned),
-        angle: turned,
-      });
-    }
-  });
-
-  // Start on the top edge, go around, and pass the start by a few points.
+  // The pen starts on the top edge, and passes its start by a few points.
   const start = 3 + (hash % 5);
-  const count = edge.length + 7;
-  let length = 0;
-  const points = Array.from({ length: count }, (_, index) => {
-    const { x, y, angle } = edge[(start + index) % edge.length];
-    const before = edge[(start + index - 1) % edge.length];
-    length += Math.hypot(x - before.x, y - before.y);
-    const out =
-      1.1 * Math.sin(length / 41 + hash) +
-      0.6 * Math.sin(length / 17 + hash * 2) +
-      4 * (index / count - 0.5);
-    return `${(x + out * Math.cos(angle)).toFixed(1)} ${(y + out * Math.sin(angle)).toFixed(1)}`;
-  });
-  svg.firstElementChild!.setAttribute("d", `M${points.join("L")}`);
-  root.dataset.drawn = "";
+
+  /** Points along the edge, each with the direction that faces out. */
+  let edge: { x: number; y: number; angle: number }[] = [];
+  /** How far the pen strays from the edge at each point of its stroke. */
+  let stray: number[] = [];
+  /** How far each point of the edge is bent outwards, its speed, and its goal. */
+  let bend = new Float32Array();
+  let velocity = new Float32Array();
+  let goal = new Float32Array();
+  let cursor: (Point & { time: number }) | null = null;
+  let wobble = 0;
+  let frame = 0;
+  let last = 0;
+  let pending = 0;
+
+  function measure() {
+    const { offsetWidth: width, offsetHeight: height } = root;
+    if (!width || !height) return;
+    const radius = Math.min(
+      parseFloat(getComputedStyle(root).borderTopLeftRadius) || 0,
+      width / 2,
+      height / 2,
+    );
+    // The centers of the corners, clockwise from the top right.
+    const corners = [
+      [width - radius, radius],
+      [width - radius, height - radius],
+      [radius, height - radius],
+      [radius, radius],
+    ];
+    edge = [];
+    corners.forEach(([x, y], index) => {
+      const angle = ((index - 1) * Math.PI) / 2;
+      const [fromX, fromY] = corners[(index + 3) % 4];
+      const side = Math.max(1, Math.round(Math.hypot(x - fromX, y - fromY) / 5));
+      for (let step = 0; step < side; step++) {
+        edge.push({
+          x: fromX + ((x - fromX) * step) / side + radius * Math.cos(angle),
+          y: fromY + ((y - fromY) * step) / side + radius * Math.sin(angle),
+          angle,
+        });
+      }
+      const turn = Math.max(1, Math.round((radius * Math.PI) / 2 / 3));
+      for (let step = 0; step < turn; step++) {
+        const turned = angle + ((step / turn) * Math.PI) / 2;
+        edge.push({
+          x: x + radius * Math.cos(turned),
+          y: y + radius * Math.sin(turned),
+          angle: turned,
+        });
+      }
+    });
+
+    const count = edge.length + 7;
+    let length = 0;
+    stray = Array.from({ length: count }, (_, index) => {
+      const { x, y } = edge[(start + index) % edge.length];
+      const before = edge[(start + index - 1) % edge.length];
+      length += Math.hypot(x - before.x, y - before.y);
+      return (
+        1.1 * Math.sin(length / 41 + hash) +
+        0.6 * Math.sin(length / 17 + hash * 2) +
+        4 * (index / count - 0.5)
+      );
+    });
+    if (bend.length !== edge.length) {
+      bend = new Float32Array(edge.length);
+      velocity = new Float32Array(edge.length);
+      goal = new Float32Array(edge.length);
+    }
+    draw();
+    root.dataset.drawn = "";
+  }
+
+  function draw() {
+    const points = stray.map((distance, index) => {
+      const at = (start + index) % edge.length;
+      const { x, y, angle } = edge[at];
+      const out = distance + bend[at];
+      return `${(x + out * Math.cos(angle)).toFixed(1)} ${(y + out * Math.sin(angle)).toFixed(1)}`;
+    });
+    svg.firstElementChild!.setAttribute("d", `M${points.join("L")}`);
+  }
+
+  function tick(now: number) {
+    frame = 0;
+    const elapsed = last ? Math.min((now - last) / 1000, 1 / 20) : STEP;
+    last = now;
+    pending += elapsed;
+    const steps = Math.floor(pending / STEP);
+    pending -= steps * STEP;
+
+    const count = bend.length;
+    for (let step = 0; step < steps; step++) {
+      for (let index = 0; index < count; index++) {
+        // Each point pulls on the two next to it, which carries the wave along.
+        const pull =
+          bend[(index + 1) % count] + bend[(index + count - 1) % count] - 2 * bend[index];
+        velocity[index] +=
+          (9000 * pull + 320 * (goal[index] - bend[index]) - 3.5 * velocity[index]) * STEP;
+      }
+      for (let index = 0; index < count; index++) bend[index] += velocity[index] * STEP;
+    }
+    const fade = Math.exp(-elapsed / 0.1);
+    let moving = false;
+    for (let index = 0; index < count; index++) {
+      goal[index] *= fade;
+      moving ||=
+        Math.abs(goal[index]) > 0.05 ||
+        Math.abs(bend[index]) > 0.05 ||
+        Math.abs(velocity[index]) > 1;
+    }
+    if (moving && !reducedMotion.matches) {
+      frame = requestAnimationFrame(tick);
+    } else {
+      bend.fill(0);
+      velocity.fill(0);
+      goal.fill(0);
+      last = 0;
+    }
+    draw();
+  }
+
+  function follow(event: PointerEvent) {
+    // Hold still for touch, and while someone selects text.
+    if (event.pointerType === "touch" || event.buttons) {
+      cursor = null;
+      return;
+    }
+    const from = cursor;
+    cursor = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+    if (!from || !wobble || reducedMotion.matches) return;
+    const box = root.getBoundingClientRect();
+    if (
+      Math.max(from.x, cursor.x) < box.left - BORDER_REACH ||
+      Math.min(from.x, cursor.x) > box.right + BORDER_REACH ||
+      Math.max(from.y, cursor.y) < box.top - BORDER_REACH ||
+      Math.min(from.y, cursor.y) > box.bottom + BORDER_REACH
+    ) {
+      return;
+    }
+    const dx = cursor.x - from.x;
+    const dy = cursor.y - from.y;
+    const seconds = Math.max(cursor.time - from.time, 4) / 1000;
+    // A faster cursor bends the line further, up to the limit.
+    const force = wobble / (Math.hypot(dx, dy) + 250 * seconds);
+    edge.forEach(({ x, y, angle }, index) => {
+      // The distance from this point to the way the cursor went.
+      const toX = box.left + x - from.x;
+      const toY = box.top + y - from.y;
+      const along = (toX * dx + toY * dy) / (dx * dx + dy * dy || 1);
+      const part = Math.min(1, Math.max(0, along));
+      const distance = Math.hypot(toX - part * dx, toY - part * dy);
+      if (distance >= BORDER_REACH) return;
+      const near = (1 - (distance / BORDER_REACH) ** 2) ** 2;
+      const out = force * (dx * Math.cos(angle) + dy * Math.sin(angle));
+      goal[index] += (out - goal[index]) * near;
+    });
+    frame ||= requestAnimationFrame(tick);
+  }
+
+  measure();
+  const resize = new ResizeObserver(measure);
+  resize.observe(root, { box: "border-box" });
+  // A new class or screen width can change the corners but not the size.
+  window.addEventListener("resize", measure);
+  // On the window, because the cursor often comes from outside the border.
+  window.addEventListener("pointermove", follow);
+
+  return {
+    setWobble(next: number) {
+      wobble = next;
+    },
+    destroy() {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("pointermove", follow);
+      delete root.dataset.drawn;
+    },
+  };
 }
 
 type Shove = ReturnType<typeof createShove>;
