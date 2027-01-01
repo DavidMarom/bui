@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CodeBlock } from "@/components/catalog/code-block";
 import { ArrowIcon } from "@/components/catalog/icons";
+import { JsonLd } from "@/components/catalog/json-ld";
 import { ComponentTile } from "@/components/home/component-tile";
 import { Hero } from "@/components/home/hero";
 import { getTiles } from "@/components/home/tiles";
@@ -8,6 +10,11 @@ import { SketchTextArea } from "@/components/ui/sketch-text-area";
 import { components } from "@/registry";
 import { getAgentPrompt } from "@/registry/agent-prompt";
 import { getInstallCommand } from "@/registry/shadcn";
+import { siteDescription, siteName, siteUrl } from "@/registry/site";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/", types: { "text/markdown": "/llms.txt" } },
+};
 
 const container = "mx-auto w-full max-w-7xl px-5 sm:px-10 xl:px-0";
 
@@ -17,6 +24,15 @@ export default function Home() {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@type": "WebSite",
+          name: siteName,
+          alternateName: "Bubble UI",
+          url: `${siteUrl}/`,
+          description: siteDescription,
+        }}
+      />
       <header className="bg-rail text-rail-foreground">
         <div className={`${container} flex h-16 items-center justify-between`}>
           <Link href="/" className="text-xl font-bold">

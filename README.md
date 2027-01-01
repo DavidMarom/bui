@@ -23,7 +23,17 @@ Vercel deploys `main` to the live site. Pushes to `dev` do not start a Vercel bu
 
 Each example is a function that spreads the props it is given on the component. That is what lets the controls on the page change them. A prop gets its control from its `type`: a toggle for `boolean`, a field for `string`, `number` and `ReactNode`, a list for a union such as `"md" | "lg"`, buttons for a `string[]` whose choices are in the example's `options`, and a log for a function. Set `control` on the prop to choose another one, such as `"color"`, and set `default` to the component's default value.
 
-The sidebar, the component's page, its place on the full list at `/components`, its tile on the home page, the download link, the install command and the agent prompt on the home page come from that entry. The rest of the prompt is in `src/registry/agent-prompt.ts`. To choose the example, width and background of the tile, add the component to `src/components/home/tiles.ts`.
+The sidebar, the component's page, its place on the full list at `/components`, its tile on the home page, the download link, the install command, the agent prompt on the home page, the sitemap and the Markdown for AI agents come from that entry. The rest of the prompt is in `src/registry/agent-prompt.ts`. To choose the example, width and background of the tile, add the component to `src/components/home/tiles.ts`.
+
+## App images
+
+The favicon, the app icons and the iOS splash screens are drawn from `src/app/icon.svg` and `src/app/bubble-ui-logo.png`. After you change one of them, or add a screen size to `src/app/splash-screens.ts`, run this with Node 22.6 or later and commit the result:
+
+```bash
+pnpm app-images
+```
+
+Android and desktop browsers build their own splash screen from `src/app/manifest.ts`.
 
 ## Install command
 
@@ -34,6 +44,14 @@ npx shadcn@latest add https://<your-domain>/r/sketch-card.json
 ```
 
 On Vercel, the command on each page uses the production domain. On another host, set `NEXT_PUBLIC_SITE_URL` when you build.
+
+## Search engines and AI agents
+
+- `/robots.txt` lets every crawler in, and `/sitemap.xml` lists every page.
+- `/llms.txt` is the catalog as Markdown, and `/components/<slug>.md` is a component's page with its props, examples and source. A request that accepts `text/markdown` gets the same from the normal addresses. The text is in `src/registry/markdown.ts`.
+- The site's name and description are in `src/registry/site.ts`. The image that shared links show is `src/app/opengraph-image.png`.
+
+These all use the same address as the install command. After you add a domain in Vercel, deploy again and they change to it.
 
 ## Design
 

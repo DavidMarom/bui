@@ -1,0 +1,1 @@
+The Bubble UI logo, the words “React components that wobble, splash and pop”, and a panel of live components

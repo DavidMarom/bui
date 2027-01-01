@@ -1,5 +1,5 @@
 import { components } from "./index";
-import { siteUrl } from "./shadcn";
+import { siteUrl } from "./site";
 
 /** What a visitor gives their coding agent, so that it can use BUI in their project. */
 export function getAgentPrompt() {
@@ -12,11 +12,11 @@ export function getAgentPrompt() {
 Components:
 ${list}
 
-The current list is at ${siteUrl}/r/registry.json.
+The current list is at ${siteUrl}/llms.txt.
 
 How to add one:
 1. Check that the project uses React 19 and Tailwind CSS 4. If it does not, tell me before you change anything.
-2. Read the component's page for its props and examples: ${siteUrl}/components/<name>
+2. Read the component's props, examples and code: ${siteUrl}/components/<name>.md
 3. If the project has a components.json file, run: npx shadcn@latest add ${siteUrl}/r/<name>.json
    If it does not, save the file from ${siteUrl}/components/<name>/download as <name>.tsx in the project's UI components folder. It needs no other files or packages.
 4. Import the component from where it was saved, and set its props to fit the project's design.

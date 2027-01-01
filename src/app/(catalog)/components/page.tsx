@@ -3,8 +3,14 @@ import Link from "next/link";
 import { components } from "@/registry";
 
 export const metadata: Metadata = {
-  title: "All components",
-  description: "Every component in the Bubble UI catalog.",
+  title: "All React components",
+  description: `Every component in the Bubble UI catalog, for React and Tailwind CSS: ${components
+    .map(({ name }) => name.toLowerCase())
+    .join(", ")}.`,
+  alternates: {
+    canonical: "/components",
+    types: { "text/markdown": "/llms.txt" },
+  },
 };
 
 export default function ComponentsPage() {
