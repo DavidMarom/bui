@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CodeBlock } from "@/components/catalog/code-block";
+import { ArrowIcon } from "@/components/catalog/icons";
 import { ComponentTile } from "@/components/home/component-tile";
 import { Hero } from "@/components/home/hero";
 import { getTiles } from "@/components/home/tiles";
@@ -40,12 +41,22 @@ export default function Home() {
           aria-labelledby="components-title"
           className={`${container} scroll-mt-4 pt-20 lg:pt-24`}
         >
-          <h2
-            id="components-title"
-            className="max-w-[20ch] text-4xl leading-tight font-bold text-balance lg:text-5xl"
-          >
-            Go on, touch everything
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+            <h2
+              id="components-title"
+              className="max-w-[20ch] text-4xl leading-tight font-bold text-balance lg:text-5xl"
+            >
+              Go on, touch everything
+            </h2>
+            <Link
+              href="/components"
+              prefetch
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 font-medium text-on-accent transition-colors hover:bg-accent-hover"
+            >
+              See the full library
+              <ArrowIcon />
+            </Link>
+          </div>
           <p className="mt-4 max-w-prose text-lg text-muted">
             These are the real components, not pictures of them. Open one to
             change its properties and get its code.

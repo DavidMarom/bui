@@ -23,7 +23,7 @@ Vercel deploys `main` to the live site. Pushes to `dev` do not start a Vercel bu
 
 Each example is a function that spreads the props it is given on the component. That is what lets the controls on the page change them. A prop gets its control from its `type`: a toggle for `boolean`, a field for `string`, `number` and `ReactNode`, a list for a union such as `"md" | "lg"`, buttons for a `string[]` whose choices are in the example's `options`, and a log for a function. Set `control` on the prop to choose another one, such as `"color"`, and set `default` to the component's default value.
 
-The sidebar, the component's page, its tile on the home page, the download link, the install command and the agent prompt on the home page come from that entry. The rest of the prompt is in `src/registry/agent-prompt.ts`. To choose the example, width and background of the tile, add the component to `src/components/home/tiles.ts`.
+The sidebar, the component's page, its place on the full list at `/components`, its tile on the home page, the download link, the install command and the agent prompt on the home page come from that entry. The rest of the prompt is in `src/registry/agent-prompt.ts`. To choose the example, width and background of the tile, add the component to `src/components/home/tiles.ts`.
 
 ## Install command
 

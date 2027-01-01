@@ -25,6 +25,14 @@ export function DownloadIcon() {
   );
 }
 
+export function ArrowIcon() {
+  return (
+    <Icon>
+      <path d="M3.5 10h13m-5-5 5 5-5 5" />
+    </Icon>
+  );
+}
+
 export function MenuIcon() {
   return (
     <Icon>

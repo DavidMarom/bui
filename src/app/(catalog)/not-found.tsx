@@ -7,7 +7,7 @@ export default function NotFound() {
       <p className="mt-2 text-muted">
         There is no component at this address.{" "}
         <Link
-          href="/#components"
+          href="/components"
           className="text-accent-text underline underline-offset-4"
         >
           See all components
