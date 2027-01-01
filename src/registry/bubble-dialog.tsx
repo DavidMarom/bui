@@ -70,7 +70,7 @@ export const bubbleDialog: ComponentEntry = {
   slug: "bubble-dialog",
   name: "Bubble dialog",
   description:
-    "Asks for attention above the page. Its button blows it out as a big soap bubble that floats to the middle and wobbles, and it bursts into drops when it closes.",
+    "Asks for attention above the page. Its button blows it out as a big soap bubble that floats to the middle. Its border and text wobble as the cursor passes, and it bursts into drops when it closes.",
   category: "Overlays",
   file: "bubble-dialog.tsx",
   examples: [
@@ -150,6 +150,26 @@ export const bubbleDialog: ComponentEntry = {
       default: "oklch(0.62 0.16 255)",
       description:
         "Any CSS color for the bubble. Blue by default. Pale colors get darker outlines and dark colors get a lighter film, so the text stays easy to read.",
+    },
+    {
+      name: "push",
+      type: "number",
+      default: 16,
+      min: 0,
+      max: 24,
+      step: 1,
+      description:
+        "How far a passing cursor pushes the sentences, in pixels. A faster cursor pushes harder, up to this limit. 16 by default; 0 keeps them still. Buttons and fields always stay in place.",
+    },
+    {
+      name: "wobble",
+      type: "number",
+      default: 18,
+      min: 0,
+      max: 24,
+      step: 1,
+      description:
+        "How far a passing cursor bends the border, in pixels, before it wobbles back. 18 by default; 0 keeps it still. Both stay still for people who turn animations off.",
     },
     {
       name: "speed",

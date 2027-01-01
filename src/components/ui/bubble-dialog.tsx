@@ -1,7 +1,10 @@
 "use client";
 
 import {
+  Children,
   cloneElement,
+  Fragment,
+  isValidElement,
   useEffect,
   useId,
   useLayoutEffect,
@@ -34,6 +37,10 @@ export type BubbleDialogProps = Omit<
   closeLabel?: string;
   /** Any CSS color for the bubble. */
   color?: string;
+  /** How far a passing cursor pushes the sentences, in pixels. 0 keeps them still. */
+  push?: number;
+  /** How far a passing cursor bends the wall, in pixels. 0 keeps it still. */
+  wobble?: number;
   /** How fast the animation plays: 2 is twice as fast, 0.5 is half as fast. */
   speed?: number;
   /** Shows the bright spots. */
@@ -52,6 +59,8 @@ export function BubbleDialog({
   dismissible = true,
   closeLabel = "Close",
   color = "oklch(0.62 0.16 255)",
+  push = 16,
+  wobble = 18,
   speed = 1,
   shine = true,
   className,
@@ -63,6 +72,7 @@ export function BubbleDialog({
   const opener = useRef<HTMLSpanElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const bubble = useRef<Bubble>(null);
+  const shove = useRef<Shove>(null);
   const [own, setOwn] = useState(false);
   const isOpen = open ?? own;
 
@@ -78,7 +88,15 @@ export function BubbleDialog({
   }, []);
 
   useEffect(() => {
-    bubble.current?.set({ dismissible, speed, change });
+    const instance = createShove(dialog.current!);
+    shove.current = instance;
+    return () => instance.destroy();
+  }, []);
+
+  useEffect(() => shove.current?.setPush(push), [push]);
+
+  useEffect(() => {
+    bubble.current?.set({ dismissible, wobble, speed, change });
     bubble.current?.setOpen(isOpen);
   });
 
@@ -141,10 +159,10 @@ export function BubbleDialog({
             id={`${id}-title`}
             className="pt-8 pr-18 pb-3 pl-9 text-xl leading-snug font-semibold text-balance wrap-anywhere"
           >
-            {title}
+            {toSentences(title)}
           </h2>
           <div className="min-h-0 overflow-y-auto overscroll-contain px-9 pt-1 pb-9 leading-relaxed wrap-anywhere">
-            {children}
+            {toSentences(children)}
           </div>
           {/* Last, so that the first control of the content gets the focus. */}
           <button
@@ -196,6 +214,58 @@ export function BubbleDialog({
   );
 }
 
+/** Text styles that stay inside their sentence. */
+const inline = new Set<unknown>(
+  "a abbr b br cite code del em i ins kbd mark q s small span strong sub sup time u wbr".split(" "),
+);
+/** Elements that have sentences of their own. */
+const blocks = new Set<unknown>([
+  Fragment,
+  ..."article blockquote div h3 h4 h5 h6 li ol p section ul".split(" "),
+]);
+
+/** Wraps each sentence in a span, so that it can move without the others. */
+function toSentences(children: ReactNode): ReactNode {
+  const result: ReactNode[] = [];
+  let sentence: ReactNode[] = [];
+
+  function end() {
+    if (!sentence.length) return;
+    result.push(
+      <span key={result.length} data-bubble-text="" className="relative">
+        {sentence}
+      </span>,
+    );
+    sentence = [];
+  }
+
+  for (const child of Children.toArray(children)) {
+    if (!isValidElement<{ children?: ReactNode }>(child)) {
+      if (typeof child !== "string" && typeof child !== "number") {
+        end();
+        result.push(child);
+        continue;
+      }
+      for (const part of `${child}`.split(/(?<=[.!?…]["'”’)\]]*\s+)/)) {
+        sentence.push(part);
+        if (/[.!?…]["'”’)\]]*\s+$/.test(part)) end();
+      }
+    } else if (inline.has(child.type)) {
+      sentence.push(child);
+    } else {
+      end();
+      const inner = child.props.children;
+      result.push(
+        blocks.has(child.type) && inner != null
+          ? cloneElement(child, undefined, toSentences(inner))
+          : child,
+      );
+    }
+  }
+  end();
+  return result;
+}
+
 type Bubble = ReturnType<typeof createBubble>;
 
 const STEP = 1 / 480;
@@ -203,6 +273,8 @@ const POINTS = 128;
 const DROPS = 34;
 /** Seconds for the hole to run across the whole bubble. */
 const BURST = 0.1;
+/** How far from the wall the cursor still bends it, in pixels. */
+const WALL_REACH = 44;
 
 type Point = { x: number; y: number };
 
@@ -316,6 +388,7 @@ function createBubble(dialog: HTMLDialogElement, opener: HTMLElement) {
 
   let options = {
     dismissible: true,
+    wobble: 0,
     speed: 1,
     change: (open: boolean): void => void open,
   };
@@ -332,6 +405,7 @@ function createBubble(dialog: HTMLDialogElement, opener: HTMLElement) {
   let burst: { edge: Point[]; from: Point; reach: number; age: number } | null = null;
   /** The last press, from the top left corner of the dialog. */
   let pressed: (Point & { outside: boolean }) | null = null;
+  let cursor: (Point & { time: number }) | null = null;
   let moving = false;
   let frame = 0;
   let last = 0;
@@ -591,6 +665,49 @@ function createBubble(dialog: HTMLDialogElement, opener: HTMLElement) {
     frame ||= requestAnimationFrame(tick);
   }
 
+  /** The cursor drags the wall along: in as it enters, and out as it leaves. */
+  function follow(event: PointerEvent) {
+    // Hold still for touch, and while someone selects text.
+    if (event.pointerType === "touch" || event.buttons) {
+      cursor = null;
+      return;
+    }
+    const from = cursor;
+    const to = {
+      x: event.clientX - place.x,
+      y: event.clientY - place.y,
+      time: event.timeStamp,
+    };
+    cursor = to;
+    if (!from || !open || options.wobble <= 0 || reducedMotion.matches) return;
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const distance = Math.hypot(dx, dy);
+    if (!distance) return;
+    const seconds = Math.max(to.time - from.time, 4) / 1000;
+    // A faster cursor bends it further, up to the limit.
+    const strength =
+      (options.wobble * 50 * Math.tanh(distance / seconds / 900)) / distance;
+    let touched = false;
+    getWall().forEach((point, index) => {
+      // The nearest place on the way from the last position to this one.
+      const along =
+        ((point.x - from.x) * dx + (point.y - from.y) * dy) / distance ** 2;
+      const at = Math.min(1, Math.max(0, along));
+      const gap = Math.hypot(
+        from.x + dx * at - point.x,
+        from.y + dy * at - point.y,
+      );
+      const near = 1 - gap / WALL_REACH;
+      if (near <= 0) return;
+      const { nx, ny } = shape[index];
+      const wanted = strength * (dx * nx + dy * ny);
+      velocity[index] += (wanted - velocity[index]) * near * 0.7;
+      touched = true;
+    });
+    if (touched) animate();
+  }
+
   function press(event: PointerEvent) {
     const point = { x: event.clientX - place.x, y: event.clientY - place.y };
     const outside =
@@ -638,6 +755,7 @@ function createBubble(dialog: HTMLDialogElement, opener: HTMLElement) {
   const resize = new ResizeObserver(refresh);
   resize.observe(dialog, { box: "border-box" });
   dialog.addEventListener("pointerdown", press);
+  dialog.addEventListener("pointermove", follow, { passive: true });
   dialog.addEventListener("click", click);
   dialog.addEventListener("keydown", pressKey);
   dialog.addEventListener("cancel", cancel);
@@ -652,7 +770,7 @@ function createBubble(dialog: HTMLDialogElement, opener: HTMLElement) {
       if (next === open) return;
       open = next;
       if (next) {
-        pressed = null;
+        pressed = cursor = null;
         blow();
       } else {
         pop();
@@ -662,6 +780,7 @@ function createBubble(dialog: HTMLDialogElement, opener: HTMLElement) {
       cancelAnimationFrame(frame);
       resize.disconnect();
       dialog.removeEventListener("pointerdown", press);
+      dialog.removeEventListener("pointermove", follow);
       dialog.removeEventListener("click", click);
       dialog.removeEventListener("keydown", pressKey);
       dialog.removeEventListener("cancel", cancel);
@@ -670,6 +789,194 @@ function createBubble(dialog: HTMLDialogElement, opener: HTMLElement) {
       open = false;
       if (dialog.open) dialog.close();
       if (pieces.matches(":popover-open")) pieces.hidePopover();
+    },
+  };
+}
+
+type Shove = ReturnType<typeof createShove>;
+
+/** How far from the text the cursor still pushes it, in pixels. */
+const REACH = 36;
+
+/**
+ * Pushes the sentences along the way the cursor moves, as if it brushes past
+ * them. They swing back on soft springs when it stops or leaves.
+ */
+function createShove(root: HTMLElement) {
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const springs = new WeakMap<Element, ReturnType<typeof createSpring>>();
+  let cursor: (Point & { time: number }) | null = null;
+  /** Where the cursor went since the last frame, and its speed in pixels per second. */
+  let path: Point[] = [];
+  let speed: Point = { x: 0, y: 0 };
+  let push = 0;
+  let frame = 0;
+  let last = 0;
+  let pending = 0;
+  /** While a button is down everything holds still, so that clicks and selections land. */
+  let held = false;
+
+  function createSpring() {
+    return { x: 0, y: 0, vx: 0, vy: 0, toX: 0, toY: 0 };
+  }
+
+  /** The sentences of each block of text, without those of another component. */
+  function findGroups() {
+    const groups = new Map<Element, ReturnType<typeof measure>[]>();
+    for (const node of root.querySelectorAll<HTMLElement>("[data-bubble-text]")) {
+      if (node.closest("dialog") !== root) continue;
+      const block = node.parentElement!;
+      groups.set(block, [...(groups.get(block) ?? []), measure(node)]);
+    }
+    return [...groups.values()];
+  }
+
+  /** Where the lines of a sentence are when nothing pushes it. */
+  function measure(node: HTMLElement) {
+    const spring = springs.get(node) ?? createSpring();
+    springs.set(node, spring);
+    const lines = Array.from(node.getClientRects(), (line) => ({
+      left: line.left - spring.x,
+      right: line.right - spring.x,
+      top: line.top - spring.y,
+      bottom: line.bottom - spring.y,
+    }));
+    return { node, spring, lines };
+  }
+
+  /** 1 when the cursor passed over these lines, down to 0 at the end of its reach. */
+  function nearness(lines: ReturnType<typeof measure>["lines"]) {
+    const distances = lines.flatMap(({ left, right, top, bottom }) =>
+      path.map(({ x, y }) =>
+        Math.hypot(
+          Math.max(left - x, 0, x - right),
+          Math.max(top - y, 0, y - bottom),
+        ),
+      ),
+    );
+    return Math.max(0, 1 - Math.min(...distances) / REACH);
+  }
+
+  function shove(sentences: ReturnType<typeof measure>[]) {
+    const near = nearness(sentences.flatMap(({ lines }) => lines));
+    if (!near) return;
+    // A faster cursor pushes harder, up to the limit.
+    const force = push / (Math.hypot(speed.x, speed.y) + 250);
+    for (const { spring, lines } of sentences) {
+      // The whole block moves, so that its sentences do not collide. The others
+      // move less, by no more than the space between two sentences.
+      const less = Math.min(0.3, 3.6 / push) * (1 - nearness(lines));
+      const amount = force * (1 - less);
+      spring.toX += (amount * speed.x - spring.toX) * near;
+      // Less up and down, so that the lines stay apart.
+      spring.toY += (amount * speed.y * 0.6 - spring.toY) * near;
+    }
+  }
+
+  function tick(now: number) {
+    frame = 0;
+    if (held) {
+      last = 0;
+      path = [];
+      return;
+    }
+    const groups = findGroups();
+    if (path.length && push) groups.forEach(shove);
+    path = [];
+    const elapsed = last ? Math.min((now - last) / 1000, 1 / 20) : STEP;
+    last = now;
+    pending += elapsed;
+    const steps = Math.floor(pending / STEP);
+    pending -= steps * STEP;
+
+    let moving = false;
+    for (const { node, spring } of groups.flat()) {
+      for (let step = 0; step < steps; step++) {
+        spring.vx += (260 * (spring.toX - spring.x) - 11 * spring.vx) * STEP;
+        spring.vy += (260 * (spring.toY - spring.y) - 11 * spring.vy) * STEP;
+        spring.x += spring.vx * STEP;
+        spring.y += spring.vy * STEP;
+      }
+      // The push fades once the cursor stops or moves on.
+      const fade = Math.exp(-elapsed / 0.12);
+      spring.toX *= fade;
+      spring.toY *= fade;
+      const resting =
+        Math.hypot(spring.toX, spring.toY) < 0.05 &&
+        Math.hypot(spring.x, spring.y) < 0.05 &&
+        Math.hypot(spring.vx, spring.vy) < 1;
+      if (resting || reducedMotion.matches) {
+        Object.assign(spring, createSpring());
+      } else {
+        moving = true;
+      }
+      // Not a transform, which has no effect on text that wraps.
+      node.style.left = `${spring.x.toFixed(2)}px`;
+      node.style.top = `${spring.y.toFixed(2)}px`;
+    }
+    if (moving) update();
+    else last = 0;
+  }
+
+  function update() {
+    frame ||= requestAnimationFrame(tick);
+  }
+
+  function follow(event: PointerEvent) {
+    held = event.buttons > 0;
+    if (event.pointerType === "touch" || held) {
+      cursor = null;
+      return;
+    }
+    const from = cursor;
+    cursor = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+    if (!from || reducedMotion.matches) return;
+    const dx = cursor.x - from.x;
+    const dy = cursor.y - from.y;
+    const seconds = Math.max(cursor.time - from.time, 4) / 1000;
+    speed = { x: dx / seconds, y: dy / seconds };
+    // Points in between, so that a fast cursor does not jump over a line.
+    const count = Math.min(Math.ceil(Math.hypot(dx, dy) / 12), 20);
+    for (let index = 1; index <= count; index++) {
+      path.push({
+        x: from.x + (dx * index) / count,
+        y: from.y + (dy * index) / count,
+      });
+    }
+    update();
+  }
+
+  function leave() {
+    cursor = null;
+  }
+
+  function press() {
+    held = true;
+  }
+
+  function release() {
+    if (!held) return;
+    held = false;
+    update();
+  }
+
+  root.addEventListener("pointermove", follow);
+  root.addEventListener("pointerleave", leave);
+  root.addEventListener("pointerdown", press);
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
+
+  return {
+    setPush(next: number) {
+      push = next;
+    },
+    destroy() {
+      cancelAnimationFrame(frame);
+      root.removeEventListener("pointermove", follow);
+      root.removeEventListener("pointerleave", leave);
+      root.removeEventListener("pointerdown", press);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
     },
   };
 }
