@@ -27,6 +27,7 @@ Live controls for every property and one self-contained file per component suppo
 
 ## Capabilities and Constraints
 
+- The home page is full width, with a top bar and no sidebar. Its opening panel is built from BUI components that set the color, speed and shine of each other, and every component can be tried in a tile below.
 - Each component has a page with live examples, a Properties panel, a props list and source code.
 - The Properties panel must let the visitor set every property a component has, with a control that fits its type.
 - Developers can download or copy a component as one self-contained `.tsx` file, or add it with a shadcn CLI command. BUI is not an npm package.
@@ -36,7 +37,7 @@ Live controls for every property and one self-contained file per component suppo
 ## Brand Commitments
 
 - Name: BUI.
-- The catalog itself is grey. The colors inside component demos are separate.
+- The catalog itself is grey. The colors inside component demos are separate, and so are the fields behind the demos on the home page.
 - The catalog's typeface is Playpen Sans, whose pen-like strokes match the hand-drawn outlines of the components. Code and property names stay in Geist Mono.
 - Open: the rest of the visual identity.
 

@@ -1,15 +1,11 @@
-import Link from "next/link";
+import { CatalogShell } from "@/components/catalog/catalog-shell";
+import NotFoundMessage from "./(catalog)/not-found";
 
+/** For addresses outside the catalog, which don't get its layout. */
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-5xl">
-      <h1 className="text-3xl font-semibold">Page not found</h1>
-      <p className="mt-2 text-muted">
-        There is no component at this address.{" "}
-        <Link href="/" className="text-accent-text underline underline-offset-4">
-          See all components
-        </Link>
-      </p>
-    </div>
+    <CatalogShell>
+      <NotFoundMessage />
+    </CatalogShell>
   );
 }

@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 
 const messages = { idle: "Copy", copied: "Copied", failed: "Copy failed" };
 
-export function CopyButton({ text, label }: { text: string; label: string }) {
+/** Copies text, and says for two seconds whether that worked. */
+export function useCopy(text: string) {
   const [status, setStatus] = useState<keyof typeof messages>("idle");
 
   useEffect(() => {
@@ -21,6 +22,12 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
       setStatus("failed");
     }
   }
+
+  return { status, copy };
+}
+
+export function CopyButton({ text, label }: { text: string; label: string }) {
+  const { status, copy } = useCopy(text);
 
   return (
     <button
