@@ -102,6 +102,7 @@ function NavLinkView({
   return (
     <Link
       href={href}
+      prefetch
       onClick={onClick}
       aria-current={current ? "page" : undefined}
       className="flex h-9 items-center pr-4 pl-8 text-sm transition-colors not-aria-[current=page]:hover:bg-rail-raised focus-visible:outline-rail-selected aria-[current=page]:bg-rail-selected aria-[current=page]:font-medium aria-[current=page]:text-rail-on-selected"

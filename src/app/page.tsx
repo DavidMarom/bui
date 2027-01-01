@@ -131,6 +131,7 @@ export default function Home() {
                   <li key={slug}>
                     <Link
                       href={`/components/${slug}`}
+                      prefetch
                       className="inline-block py-1.5 underline-offset-4 hover:underline"
                     >
                       {name}

@@ -39,6 +39,7 @@ export function ComponentTile({
       <h3 className="text-xl font-semibold">
         <Link
           href={`/components/${slug}`}
+          prefetch
           className="underline decoration-foreground/30 underline-offset-[6px] transition-colors hover:decoration-foreground"
         >
           {component.name}
