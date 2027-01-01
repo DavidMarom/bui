@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Playpen_Sans } from "next/font/google";
 import { siteDescription, siteName, siteUrl } from "@/registry/site";
+import { splashScreens } from "./splash-screens";
 import "./globals.css";
 
 const playpenSans = Playpen_Sans({
@@ -24,6 +25,14 @@ export const metadata: Metadata = {
   // "./" is the address of the page itself.
   openGraph: { type: "website", siteName, locale: "en_US", url: "./" },
   twitter: { card: "summary_large_image" },
+  appleWebApp: {
+    title: "Bubble UI",
+    startupImage: splashScreens.map(({ url, media }) => ({ url, media })),
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#eeeeee",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

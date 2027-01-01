@@ -25,6 +25,16 @@ Each example is a function that spreads the props it is given on the component. 
 
 The sidebar, the component's page, its place on the full list at `/components`, its tile on the home page, the download link, the install command, the agent prompt on the home page, the sitemap and the Markdown for AI agents come from that entry. The rest of the prompt is in `src/registry/agent-prompt.ts`. To choose the example, width and background of the tile, add the component to `src/components/home/tiles.ts`.
 
+## App images
+
+The favicon, the app icons and the iOS splash screens are drawn from `src/app/icon.svg` and `src/app/bubble-ui-logo.png`. After you change one of them, or add a screen size to `src/app/splash-screens.ts`, run this with Node 22.6 or later and commit the result:
+
+```bash
+pnpm app-images
+```
+
+Android and desktop browsers build their own splash screen from `src/app/manifest.ts`.
+
 ## Install command
 
 The site is also a [shadcn registry](https://ui.shadcn.com/docs/registry). Each component is served at `/r/<slug>.json`, and `/r/registry.json` lists them all:
