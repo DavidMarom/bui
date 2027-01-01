@@ -1,16 +1,7 @@
 import { components } from "./index";
+import { siteUrl } from "./site";
 import { getSource } from "./source";
 import type { ComponentEntry } from "./types";
-
-/**
- * The public address of the catalog, used in install commands. Vercel sets
- * VERCEL_PROJECT_PRODUCTION_URL. On another host, set NEXT_PUBLIC_SITE_URL.
- */
-export const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000");
 
 export function getInstallCommand({ slug }: ComponentEntry) {
   return `npx shadcn@latest add ${new URL(`/r/${slug}.json`, siteUrl)}`;

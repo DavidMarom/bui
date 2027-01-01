@@ -11,6 +11,38 @@ const nextConfig: NextConfig = {
       "./node_modules/tailwindcss/theme.css",
     ],
   },
+  // Coding agents get Markdown from the address of a page, by adding .md or asking for it.
+  async rewrites() {
+    const has = [
+      { type: "header" as const, key: "accept", value: ".*text/markdown.*" },
+    ];
+    return {
+      beforeFiles: [
+        {
+          source: "/components/:slug.md",
+          destination: "/components/:slug/markdown",
+        },
+        {
+          source: "/components/:slug",
+          has,
+          destination: "/components/:slug/markdown",
+        },
+        { source: "/components", has, destination: "/llms.txt" },
+        { source: "/", has, destination: "/llms.txt" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+  // Files for tools. Search results should show the component's page instead.
+  async headers() {
+    const headers = [{ key: "X-Robots-Tag", value: "noindex" }];
+    return [
+      { source: "/r/:file", headers },
+      { source: "/components/:slug/download", headers },
+      { source: "/components/:slug/classes", headers },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

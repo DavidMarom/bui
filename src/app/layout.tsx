@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Playpen_Sans } from "next/font/google";
+import { siteDescription, siteName, siteUrl } from "@/registry/site";
 import "./globals.css";
 
 const playpenSans = Playpen_Sans({
@@ -13,8 +14,16 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "BUI components", template: "%s | BUI" },
-  description: "React components with playful, physical motion. Try them, then take the code.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${siteName}: React components with playful motion`,
+    template: `%s | ${siteName}`,
+  },
+  description: siteDescription,
+  applicationName: siteName,
+  // "./" is the address of the page itself.
+  openGraph: { type: "website", siteName, locale: "en_US", url: "./" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

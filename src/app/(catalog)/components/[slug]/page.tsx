@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CodeBlock } from "@/components/catalog/code-block";
 import { DownloadIcon } from "@/components/catalog/icons";
+import { JsonLd } from "@/components/catalog/json-ld";
 import { Playground } from "@/components/catalog/playground";
 import { components, getComponent } from "@/registry";
 import { getInstallCommand } from "@/registry/shadcn";
+import { siteName, siteUrl } from "@/registry/site";
 import { getSource } from "@/registry/source";
 
 /**
@@ -22,7 +24,16 @@ export async function generateMetadata({
   params,
 }: PageProps<"/components/[slug]">): Promise<Metadata> {
   const component = getComponent((await params).slug);
-  return { title: component?.name, description: component?.description };
+  if (!component) return {};
+  const path = `/components/${component.slug}`;
+  return {
+    title: `${component.name} React component`,
+    description: `${component.description} For React and Tailwind CSS.`,
+    alternates: {
+      canonical: path,
+      types: { "text/markdown": `${path}.md` },
+    },
+  };
 }
 
 export default async function ComponentPage({
@@ -31,8 +42,41 @@ export default async function ComponentPage({
   const component = getComponent((await params).slug);
   if (!component) notFound();
 
+  const url = `${siteUrl}/components/${component.slug}`;
+
   return (
     <article className="mx-auto flex max-w-6xl flex-col gap-12">
+      <JsonLd
+        data={{
+          "@graph": [
+            {
+              "@type": "SoftwareSourceCode",
+              name: component.name,
+              description: component.description,
+              url,
+              programmingLanguage: "TypeScript",
+              runtimePlatform: "React",
+              isPartOf: {
+                "@type": "WebSite",
+                name: siteName,
+                url: `${siteUrl}/`,
+              },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { name: siteName, item: `${siteUrl}/` },
+                { name: "All components", item: `${siteUrl}/components` },
+                { name: component.name, item: url },
+              ].map((item, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                ...item,
+              })),
+            },
+          ],
+        }}
+      />
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex-1 basis-96">
           <h1 className="text-3xl font-semibold">{component.name}</h1>
