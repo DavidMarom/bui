@@ -40,10 +40,10 @@ Android and desktop browsers build their own splash screen from `src/app/manifes
 The site is also a [shadcn registry](https://ui.shadcn.com/docs/registry). Each component is served at `/r/<slug>.json`, and `/r/registry.json` lists them all:
 
 ```bash
-npx shadcn@latest add https://<your-domain>/r/sketch-card.json
+npx shadcn@latest add https://www.bubble-ui.com/r/sketch-card.json
 ```
 
-On Vercel, the command on each page uses the production domain. On another host, set `NEXT_PUBLIC_SITE_URL` when you build.
+The command on each page uses the address in `src/registry/site.ts`. For a site at another address, set `NEXT_PUBLIC_SITE_URL` when you build.
 
 ## Search engines and AI agents
 
@@ -51,7 +51,7 @@ On Vercel, the command on each page uses the production domain. On another host,
 - `/llms.txt` is the catalog as Markdown, and `/components/<slug>.md` is a component's page with its props, examples and source. A request that accepts `text/markdown` gets the same from the normal addresses. The text is in `src/registry/markdown.ts`.
 - The site's name and description are in `src/registry/site.ts`. The image that shared links show is `src/app/opengraph-image.png`.
 
-These all use the same address as the install command. After you add a domain in Vercel, deploy again and they change to it.
+These all use the same address as the install command, `https://www.bubble-ui.com`. The old `bui-neon.vercel.app` address redirects there, in `next.config.ts`.
 
 ## Design
 

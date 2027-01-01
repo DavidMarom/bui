@@ -36,14 +36,14 @@ Live controls for every property and one self-contained file per component suppo
 
 ## Brand Commitments
 
-- Name: BUI.
+- Name: BUI, short for Bubble UI. Page titles and search results use "Bubble UI", to match the logo and the address.
 - The catalog itself is grey. The colors inside component demos are separate, and so are the fields behind the demos on the home page.
 - The catalog's typeface is Playpen Sans, whose pen-like strokes match the hand-drawn outlines of the components. Code and property names stay in Geist Mono.
 - Open: the rest of the visual identity.
 
 ## Evidence on Hand
 
-- Live site: https://bui-neon.vercel.app
+- Live site: https://www.bubble-ui.com
 - Working component demos: `src/registry/`.
 - The logo is `src/app/bubble-ui-logo.png`, supplied by David.
 - No testimonials, usage numbers or customers exist yet. Do not invent any.

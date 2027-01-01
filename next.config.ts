@@ -34,6 +34,17 @@ const nextConfig: NextConfig = {
       fallback: [],
     };
   },
+  // The address before the site had its own domain.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "bui-neon.vercel.app" }],
+        destination: "https://www.bubble-ui.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   // Files for tools. Search results should show the component's page instead.
   async headers() {
     const headers = [{ key: "X-Robots-Tag", value: "noindex" }];

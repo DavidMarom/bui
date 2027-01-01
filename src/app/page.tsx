@@ -28,7 +28,7 @@ export default function Home() {
         data={{
           "@type": "WebSite",
           name: siteName,
-          alternateName: "Bubble UI",
+          alternateName: ["BUI", "bubble-ui.com"],
           url: `${siteUrl}/`,
           description: siteDescription,
         }}
