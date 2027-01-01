@@ -7,6 +7,13 @@ import { components, getComponent } from "@/registry";
 import { getInstallCommand } from "@/registry/shadcn";
 import { getSource } from "@/registry/source";
 
+/**
+ * Everything here depends on the slug, so there is no shared shell to show early.
+ * The pages are static and links prefetch them, so navigation is still fast, and
+ * the first load has the full page instead of a placeholder.
+ */
+export const instant = false;
+
 export function generateStaticParams() {
   return components.map(({ slug }) => ({ slug }));
 }
