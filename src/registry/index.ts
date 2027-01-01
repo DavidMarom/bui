@@ -1,14 +1,19 @@
 import { bubbleButton } from "./bubble-button";
 import { bubbleDialog } from "./bubble-dialog";
+import { bubbleMenu } from "./bubble-menu";
+import { bubbleToast } from "./bubble-toast";
 import { bubbleTooltip } from "./bubble-tooltip";
 import { jellyCheckboxGroup } from "./jelly-checkbox-group";
+import { jellyPagination } from "./jelly-pagination";
 import { jellyProgress } from "./jelly-progress";
 import { jellyRadioGroup } from "./jelly-radio-group";
+import { jellySelect } from "./jelly-select";
 import { jellySwitch } from "./jelly-switch";
 import { jellyTabs } from "./jelly-tabs";
 import { sketchAccordion } from "./sketch-accordion";
 import { sketchCard } from "./sketch-card";
 import { sketchInput } from "./sketch-input";
+import { sketchNotepad } from "./sketch-notepad";
 import { sketchSlider } from "./sketch-slider";
 import { sketchTable } from "./sketch-table";
 import { sketchTextArea } from "./sketch-text-area";
@@ -22,14 +27,19 @@ export const components: ComponentEntry[] = [
   sketchTable,
   bubbleButton,
   jellyTabs,
+  jellyPagination,
   sketchInput,
+  sketchNotepad,
+  jellySelect,
   jellyRadioGroup,
   jellyCheckboxGroup,
   jellySwitch,
   sketchSlider,
   bubbleTooltip,
+  bubbleMenu,
   bubbleDialog,
   jellyProgress,
+  bubbleToast,
 ];
 
 export const navItems: NavItem[] = components.map(

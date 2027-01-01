@@ -23,6 +23,13 @@ const tiles: Tile[] = [
   },
   { slug: "jelly-tabs", width: "lg:col-span-5", hue: 185 },
   { slug: "sketch-accordion", width: "lg:col-span-7", hue: 45 },
+  { slug: "jelly-select", width: "lg:col-span-5", hue: 185 },
+  {
+    slug: "sketch-notepad",
+    props: { color: "oklch(0.62 0.16 255)" },
+    width: "lg:col-span-7",
+    hue: 255,
+  },
   { slug: "jelly-checkbox-group", width: "lg:col-span-4", hue: 185 },
   { slug: "sketch-text-area", width: "lg:col-span-8", hue: 95 },
   {
@@ -40,6 +47,19 @@ const tiles: Tile[] = [
     hue: 255,
   },
   { slug: "sketch-table", width: "lg:col-span-12", hue: 140 },
+  {
+    slug: "jelly-pagination",
+    props: { color: "oklch(0.7 0.18 350)" },
+    width: "lg:col-span-6",
+    hue: 350,
+  },
+  { slug: "bubble-menu", width: "lg:col-span-3", hue: 255 },
+  {
+    slug: "bubble-toast",
+    props: { color: "oklch(0.72 0.16 60)" },
+    width: "lg:col-span-3",
+    hue: 45,
+  },
   { slug: "sketch-input", width: "lg:col-span-4", hue: 95 },
   {
     slug: "jelly-progress",
