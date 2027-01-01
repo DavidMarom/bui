@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Playpen_Sans } from "next/font/google";
+import { splashScreens } from "./splash-screens";
 import "./globals.css";
 
 const playpenSans = Playpen_Sans({
@@ -15,6 +16,14 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: { default: "BUI components", template: "%s | BUI" },
   description: "React components with playful, physical motion. Try them, then take the code.",
+  appleWebApp: {
+    title: "Bubble UI",
+    startupImage: splashScreens.map(({ url, media }) => ({ url, media })),
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#eeeeee",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
