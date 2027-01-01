@@ -21,6 +21,8 @@ const tiles: Tile[] = [
     width: "lg:col-span-5",
     hue: 295,
   },
+  { slug: "jelly-tabs", width: "lg:col-span-5", hue: 185 },
+  { slug: "sketch-accordion", width: "lg:col-span-7", hue: 45 },
   { slug: "jelly-checkbox-group", width: "lg:col-span-4", hue: 185 },
   { slug: "sketch-text-area", width: "lg:col-span-8", hue: 95 },
   {
@@ -37,6 +39,14 @@ const tiles: Tile[] = [
     width: "lg:col-span-4",
     hue: 255,
   },
+  { slug: "sketch-input", width: "lg:col-span-4", hue: 95 },
+  {
+    slug: "jelly-progress",
+    props: { color: "oklch(0.6 0.18 300)" },
+    width: "lg:col-span-4",
+    hue: 295,
+  },
+  { slug: "bubble-dialog", width: "lg:col-span-4", hue: 255 },
   { slug: "sketch-card", width: "lg:col-span-7", hue: 140 },
   {
     slug: "bubble-tooltip",
