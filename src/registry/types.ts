@@ -25,7 +25,9 @@ export type ControlType =
   | "many"
   | "color"
   | "classes"
-  | "event";
+  | "event"
+  /** For a function that is not an event, such as one that gives a key. */
+  | "none";
 
 export type Prop = {
   name: string;

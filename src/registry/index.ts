@@ -10,6 +10,7 @@ import { sketchAccordion } from "./sketch-accordion";
 import { sketchCard } from "./sketch-card";
 import { sketchInput } from "./sketch-input";
 import { sketchSlider } from "./sketch-slider";
+import { sketchTable } from "./sketch-table";
 import { sketchTextArea } from "./sketch-text-area";
 import type { ComponentEntry, NavItem } from "./types";
 
@@ -18,6 +19,7 @@ export const components: ComponentEntry[] = [
   sketchCard,
   sketchTextArea,
   sketchAccordion,
+  sketchTable,
   bubbleButton,
   jellyTabs,
   sketchInput,

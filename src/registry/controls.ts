@@ -13,6 +13,7 @@ export function getControl(
   prop: Prop,
   example: Example,
 ): ControlType | undefined {
+  if (prop.control === "none") return;
   if (prop.control) return prop.control;
   if (example.options?.[prop.name]) {
     return prop.type === "string[]" ? "many" : "select";

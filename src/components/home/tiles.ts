@@ -39,6 +39,7 @@ const tiles: Tile[] = [
     width: "lg:col-span-4",
     hue: 255,
   },
+  { slug: "sketch-table", width: "lg:col-span-12", hue: 140 },
   { slug: "sketch-input", width: "lg:col-span-4", hue: 95 },
   {
     slug: "jelly-progress",
