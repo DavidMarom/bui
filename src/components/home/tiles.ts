@@ -68,11 +68,17 @@ const tiles: Tile[] = [
     hue: 295,
   },
   { slug: "bubble-dialog", width: "lg:col-span-4", hue: 255 },
-  { slug: "sketch-card", width: "lg:col-span-7", hue: 140 },
+  {
+    slug: "jelly-date-picker",
+    props: { color: "oklch(0.72 0.14 300)" },
+    width: "lg:col-span-4",
+    hue: 295,
+  },
+  { slug: "sketch-card", width: "lg:col-span-5", hue: 140 },
   {
     slug: "bubble-tooltip",
     props: { color: "oklch(0.65 0.2 350)" },
-    width: "lg:col-span-5",
+    width: "lg:col-span-3",
     hue: 350,
   },
 ];

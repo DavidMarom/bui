@@ -4,6 +4,7 @@ import { bubbleMenu } from "./bubble-menu";
 import { bubbleToast } from "./bubble-toast";
 import { bubbleTooltip } from "./bubble-tooltip";
 import { jellyCheckboxGroup } from "./jelly-checkbox-group";
+import { jellyDatePicker } from "./jelly-date-picker";
 import { jellyPagination } from "./jelly-pagination";
 import { jellyProgress } from "./jelly-progress";
 import { jellyRadioGroup } from "./jelly-radio-group";
@@ -31,6 +32,7 @@ export const components: ComponentEntry[] = [
   sketchInput,
   sketchNotepad,
   jellySelect,
+  jellyDatePicker,
   jellyRadioGroup,
   jellyCheckboxGroup,
   jellySwitch,
